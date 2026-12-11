@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="222.817" height="222.817" viewBox="0 0 222.817 222.817" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Diagonal Stripe">
+<path id="Stripe" d="M0 27.8522V0L167.113 167.113H139.261L0 27.8522Z" fill="url(#paint0_linear_0_245)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_245" x1="83.5565" y1="0" x2="83.5565" y2="167.113" gradientUnits="userSpaceOnUse">
+<stop stop-color="#16B325"/>
+<stop offset="1" stop-color="#14A121"/>
+</linearGradient>
+</defs>
+</svg>

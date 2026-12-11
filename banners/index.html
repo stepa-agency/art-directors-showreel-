@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HitBox / HitWave — анимированные баннеры</title>
+<style>
+  body { margin: 0; padding: 48px 40px 80px; background: #f2f2f4; color: #111;
+         font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  h2 { font-size: 20px; margin: 48px 0 16px; }
+  p.lead { margin: 0; color: #666; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 24px; }
+  figure { margin: 0; }
+  iframe { display: block; width: 100%; aspect-ratio: 1100 / 314; border: 0; background: #fff; border-radius: 16px; }
+  figcaption { display: flex; gap: 12px; justify-content: space-between; margin-top: 8px; color: #555; }
+  figcaption a { color: #0a64ff; text-decoration: none; margin-left: 10px; }
+</style>
+</head>
+<body>
+<h1>HitBox / HitWave — анимированные баннеры</h1>
+<p class="lead">1100 × 314, цикл 6 секунд. Каждый баннер — отдельная HTML-страница; рядом MP4 (2×) и GIF.</p>
+<div id="root"></div>
+<script>
+  const BANNERS = [
+    ["01-update-app", "Обновите приложение"],
+    ["02-update-servers", "Обновление серверов"],
+    ["03-servers-worldwide", "Доступ к серверам по всему миру"],
+    ["04-iphone-ipad-servers", "Доступно для iPhone / iPad — список серверов"],
+    ["05-iphone-ipad-home", "Доступно для iPhone / iPad — главный экран"],
+  ];
+  const root = document.getElementById("root");
+  for (const [brand, label] of [["hitbox", "HitBox"], ["hitwave", "HitWave"]]) {
+    root.insertAdjacentHTML("beforeend", `<h2>${label}</h2><div class="grid">` +
+      BANNERS.map(([id, name]) => `
+        <figure>
+          <iframe src="${brand}/${id}.html" loading="lazy" title="${label} — ${name}"></iframe>
+          <figcaption><span>${name}</span><span>
+            <a href="${brand}/${id}.html">HTML</a>
+            <a href="export/${brand}/${id}.mp4">MP4</a>
+            <a href="export/${brand}/${id}.gif">GIF</a></span></figcaption>
+        </figure>`).join("") + `</div>`);
+  }
+</script>
+</body>
+</html>

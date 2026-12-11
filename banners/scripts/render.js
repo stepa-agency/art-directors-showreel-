@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, "..");
 const FPS = 30;
 const filter = process.argv[2] || "";
 
-const pages = ["hitbox", "hitwave"].filter((p) => p.includes(filter));
+const pages = ["hitbox", "hitwave", "hitbox-bold", "hitwave-bold"].filter((p) => p.includes(filter));
 
 (async () => {
   const browser = await chromium.launch();

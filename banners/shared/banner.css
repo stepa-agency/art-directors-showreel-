@@ -112,7 +112,7 @@ html, body {
 .lines .drift {
   position: absolute;
   inset: 0;
-  animation: drift 7.5s ease-in-out infinite;
+  animation: drift calc(var(--loop, 15s) / 2) ease-in-out infinite;
 }
 .lines img {
   position: absolute;
@@ -158,7 +158,7 @@ html, body {
 .tile {
   position: absolute;
   overflow: hidden;
-  animation: tile-float 7.5s ease-in-out infinite;
+  animation: tile-float calc(var(--loop, 15s) / 2) ease-in-out infinite;
   animation-delay: var(--d, 0s);
 }
 .tile > div, .tile > img {
@@ -182,7 +182,7 @@ html, body {
 .phone .float {
   position: absolute;
   inset: 0;
-  animation: float 3s ease-in-out infinite;
+  animation: float calc(var(--loop, 15s) / 6) ease-in-out infinite;
 }
 .phone .rot {
   position: absolute;

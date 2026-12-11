@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def page(title, banner_cls, body):
+def page(title, banner_cls, body, bold=False):
     return f"""<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -25,6 +25,7 @@ def page(title, banner_cls, body):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <link rel="stylesheet" href="../shared/banner.css">
+{'<link rel="stylesheet" href="../shared/bold.css">' if bold else ""}
 </head>
 <body>
 <div class="stage"><div class="frame">
@@ -32,7 +33,8 @@ def page(title, banner_cls, body):
 {body}
 </div>
 </div></div>
-<script src="../shared/banner.js"></script>
+<script src="../shared/core.js"></script>
+<script src="../shared/{'bold' if bold else 'banner'}.js"></script>
 </body>
 </html>
 """
@@ -193,7 +195,132 @@ hitwave = page(
     ]),
 )
 
-for folder, html in (("hitbox", hitbox), ("hitwave", hitwave)):
+# ───────────────────────── Bold variants ─────────────────────────
+# Same brand assets, a freer edit: kinetic type, hex / tile transitions, the
+# real app button as the hero of the middle act. Timeline: shared/bold.js.
+
+
+def kin(role, text, style, cls=""):
+    chars = "".join(
+        f'<span class="w"><span class="mask"><span class="ch">{"&nbsp;" if ch == " " else ch}</span></span></span>'
+        for ch in text
+    )
+    return f'<div class="kin {cls}" data-role="{role}" style="{style}">{chars}</div>'
+
+
+def marquee(role, word, style, cls="outline", n=8):
+    return f'<div class="marquee {cls}" data-role="{role}" style="{style}">' + f"<span>{word}</span>" * n + "</div>"
+
+
+def still_phone(role, src, cx, cy, w, h, rot, extra=""):
+    return (
+        f'<div class="phone" data-role="{role}" style="left:{cx}px;top:{cy}px" {extra}><div class="float">'
+        f'<div class="rot" style="width:{w:.3f}px;height:{h:.3f}px;left:{-w / 2:.3f}px;top:{-h / 2:.3f}px;transform:rotate({rot}deg)">'
+        f'<img src="{src}" style="{COVER}" alt=""></div></div></div>'
+    )
+
+
+HEX_SVG = (
+    '<svg class="abs" data-role="{role}" viewBox="-110 -110 220 220" style="left:{x}px;top:{y}px;width:{s}px;height:{s}px;'
+    'margin:-{h}px 0 0 -{h}px;overflow:visible{extra}"><polygon points="0,-100 86.6,-50 86.6,50 0,100 -86.6,50 -86.6,-50" '
+    'fill="none" stroke="{stroke}" stroke-width="{sw}" vector-effect="non-scaling-stroke"/></svg>'
+)
+
+
+def hexo(role, x, y, s, stroke, sw=1.5, extra=""):
+    return HEX_SVG.format(role=role, x=x, y=y, s=s, h=s / 2, stroke=stroke, sw=sw, extra=extra)
+
+
+W = 2122.643
+H = 1591.982
+
+hitbox_bold = page(
+    "HitBox — смелая версия",
+    "hitbox hbb",
+    "\n".join([
+        '<div class="abs" data-role="cam" style="inset:0">',
+        # A — kinetic type on black
+        '<div class="layer" data-role="A" style="background:#05060f">',
+        marquee("a-m1", "ОБНОВИТЕ", "top:-22px;font-size:120px"),
+        marquee("a-m3", "ОБНОВИТЕ", "top:214px;font-size:120px"),
+        hexo("a-hex", 550, 157, 420, "#2f6bff", 2),
+        kin("a-w1", "Обновите", "left:50%;top:50%;font-size:150px;color:#fff;translate:-50% -54%"),
+        kin("a-w2", "HitBox", "left:50%;top:50%;font-size:176px;color:#2f8bff;translate:-50% -54%"),
+        "</div>",
+        # B — the app button, big
+        '<div class="layer" data-role="B">',
+        HB_BG,
+        HB_LINES.replace('data-role="lines" data-opacity="0.08" data-scene3="0.05" ', 'data-role="b-lines" '),
+        hexo("b-hex", 550, 157, 720, "rgba(224,238,252,0.18)", 1.5),
+        '<div class="abs" data-role="b-rings" style="inset:0"></div>',
+        '<div class="cap" data-role="b-cap" style="left:50%;top:34px;translate:-50% 0">Обновление серверов</div>',
+        update_hitbox(343, 89, 4.2),
+        '<div class="layer" data-role="b-flash" style="background:#e0eefc;opacity:0"></div>',
+        "</div>",
+        # C — servers, phone swings in, flag column
+        '<div class="layer" data-role="C" style="background:#0a1033">',
+        HB_LINES.replace('data-role="lines" data-opacity="0.08" data-scene3="0.05" style="opacity:0.08"',
+                         'data-role="c-lines" style="opacity:0.05"'),
+        '<div class="abs" data-role="c-chips" style="left:446px;top:0;width:64px;height:314px"></div>',
+        still_phone("c-phone", "../assets/hitbox/phones.png", 889.76, -7.23, W, H, 21.11),
+        title("c-title", ["Серверы", "по всему", "миру"], "left:48px;top:30px;font-size:74px;letter-spacing:-1.85px;line-height:1"),
+        "</div>",
+        # D — end card, opened by a hex from the button
+        '<div class="layer" data-role="D">',
+        HB_BG,
+        HB_LINES.replace('data-role="lines" data-opacity="0.08" data-scene3="0.05" ', 'data-role="d-lines" '),
+        still_phone("d-phone", "../assets/hitbox/phones.png", 869.76 - 88, -17.23 + 430,
+                    W * 0.79262, H * 0.79262, 20.31),
+        title("d-title", ["Доступно для", "iPhone / iPad"], "left:48px;top:35px;" + HB_T74),
+        cta(48, 203),
+        "</div>",
+        '<div class="layer" data-role="fade" style="background:#05060f;opacity:0"></div>',
+        "</div>",
+    ]),
+    bold=True,
+)
+
+hitwave_bold = page(
+    "HitWave — смелая версия",
+    "hitwave hwb",
+    "\n".join([
+        # A — a wall of flipping flag tiles, the name rides a wave
+        '<div class="layer" data-role="A">',
+        '<div class="grid" data-role="a-grid"></div>',
+        kin("a-w1", "ОБНОВИТЕ", "left:50%;top:34px;font-size:34px;color:#fff;translate:-50% 0;letter-spacing:0.28em;"
+            "text-shadow:0 2px 18px rgba(0,0,0,0.35)"),
+        kin("a-w2", "HitWave", "left:50%;top:92px;font-size:150px;color:#fff;translate:-50% 0;"
+            "text-shadow:0 6px 40px rgba(0,0,0,0.35)"),
+        "</div>",
+        # B — black stage, the app button
+        '<div class="layer" data-role="B" style="background:#0c0c0c;opacity:0">',
+        '<div class="abs" data-role="b-rings" style="inset:0"></div>',
+        title("b-title", ["Обновление", "серверов"], "left:50px;bottom:92px;" + "font-size:58px;letter-spacing:-1.6px;line-height:1"),
+        update_hitwave(650, 97, 3.75),
+        '<div class="abs" data-role="b-flood" style="left:961.25px;top:157px;width:2600px;height:2600px;margin:-1300px 0 0 -1300px;'
+        'border-radius:50%;background:#38ff52;transform:scale(0)"></div>',
+        "</div>",
+        # C — acid green, phone drops in, flag conveyor
+        '<div class="layer" data-role="C" style="background:#38ff52;opacity:0">',
+        '<div class="abs" data-role="c-row" style="left:-200px;top:10px;width:2400px;height:86px;rotate:2deg"></div>',
+        still_phone("c-phone", "../assets/hitwave/phones.png", 899.76, -17.23, W, H, 21.11),
+        title("c-title", ["Серверы", "по всему", "миру"], "left:50px;bottom:34px;font-size:54px;letter-spacing:-1.5px;line-height:1.02", ) .replace('class="title"', 'class="title dark"'),
+        "</div>",
+        # D — grey end card, tiles rain in
+        '<div class="layer" data-role="D" style="background:#afafaf;transform:translateY(-100%)">',
+        '<div class="abs" data-role="d-tiles" style="inset:0"></div>',
+        '<div class="shade"></div>',
+        still_phone("d-phone", "../assets/hitwave/phones.png", 899.76 - 189.1, -17.23 + 454.74,
+                    W * 0.87974, H * 0.87974, 21.11),
+        title("d-title", ["Доступно для", "iPhone / iPad"],
+              "left:50px;bottom:140px;font-size:61.32px;letter-spacing:-1.533px;line-height:1.15"),
+        cta(48, 197),
+        "</div>",
+    ]),
+    bold=True,
+)
+
+for folder, html in (("hitbox", hitbox), ("hitwave", hitwave), ("hitbox-bold", hitbox_bold), ("hitwave-bold", hitwave_bold)):
     out = ROOT / folder
     out.mkdir(exist_ok=True)
     (out / "index.html").write_text(html, encoding="utf-8")

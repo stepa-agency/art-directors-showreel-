@@ -1,0 +1,54 @@
+/* Bold variants — layered scenes on top of banner.css. */
+
+.layer { position: absolute; inset: 0; overflow: hidden; }
+
+/* kinetic type */
+.kin { position: absolute; margin: 0; white-space: nowrap; line-height: 1; }
+.kin .ch { display: inline-block; }
+.mask { display: inline-block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; vertical-align: top; }
+
+.marquee { position: absolute; left: 0; white-space: nowrap; line-height: 1; }
+.marquee span { display: inline-block; padding-right: 0.35em; }
+
+.ring { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+/* ───────── HitBox bold ───────── */
+.hbb { background: #05060f; }
+.hbb .kin, .hbb .marquee { font-family: var(--sf); font-weight: 700; letter-spacing: -0.03em; }
+.hbb .outline { color: transparent; -webkit-text-stroke: 1.6px rgba(64, 120, 255, 0.55); }
+.hbb .cap {
+  position: absolute; font-family: var(--sf); font-weight: 600; font-size: 15px;
+  letter-spacing: 0.32em; text-transform: uppercase; color: rgba(224, 238, 252, 0.7); white-space: nowrap;
+}
+.hbb .chip {
+  position: absolute; width: 64px; height: 64px; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.hbb .chip svg, .hwb .chip svg { width: 100%; height: 100%; display: block; }
+
+/* ───────── HitWave bold ───────── */
+.hwb { background: #afafaf; }
+.hwb .kin, .hwb .marquee {
+  font-family: var(--sf-expanded); font-weight: 800; font-stretch: 132%;
+  font-variation-settings: "wdth" 132; letter-spacing: -0.035em;
+}
+.hwb .grid { position: absolute; inset: 0; perspective: 900px; }
+.hwb .cell { position: absolute; transform-style: preserve-3d; }
+.hwb .cell > .face {
+  position: absolute; inset: 0; border-radius: 18px; overflow: hidden; backface-visibility: hidden;
+}
+.hwb .cell > .face > div, .hwb .cell > .face > img { position: absolute; display: block; max-width: none; }
+.hwb .cell > .back { background: #0c0c0c; transform: rotateY(180deg); }
+.hwb .chip {
+  position: absolute; width: 86px; height: 86px; border-radius: 20px; overflow: hidden;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.25);
+}
+.title.dark .line > span {
+  background-image: none; color: #0c0c0c;
+  -webkit-background-clip: border-box; background-clip: border-box;
+}
+.kin .w { display: inline-block; }
+.hwb [data-role="a-w2"] .w { animation: wave 1.3s ease-in-out infinite; animation-delay: calc(var(--i) * -0.11s); }
+@keyframes wave { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+.hwb .cell { animation: bump 1.5s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes bump { 0%, 100% { scale: 1; } 50% { scale: 0.86; } }

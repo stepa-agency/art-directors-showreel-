@@ -1,19 +1,25 @@
 /*
- * Runtime for the HitBox / HitWave animated banners.
+ * Runtime for the HitBox / HitWave storyboard banners.
  *
- *  - scales the 1100 × 314 banner to fit the viewport;
- *  - builds the HitWave flag-tile background;
- *  - drives the scrolling country list on the "Доступ к серверам" banners;
- *  - exposes window.__seek(seconds) so every frame can be rendered
- *    deterministically (used by scripts/render.mjs to export MP4 / GIF).
+ * One banner per brand plays all five Figma storyboard frames in a loop:
+ *   1  «Обновите …»            — App Store phone, tap on «Обновить»
+ *   2  «Обновление серверов»   — update control, two presses, ⟳ spins
+ *   3  «Доступ к серверам…»    — flag + scrolling country list
+ *   4  «Доступно для iPhone»   — phone with the server list
+ *   5  (same title)            — camera pans down the phone to the home screen
+ *
+ * Every animated element is driven by the Web Animations API on one timeline,
+ * so window.__seek(seconds) renders any frame deterministically
+ * (used by scripts/render.js to export MP4 / GIF).
  *
  * URL params: ?capture  — no margins, no autoplay (render mode)
- *             ?t=2.4    — freeze on a given second
+ *             ?t=4.2    — freeze on a given second
  */
 (() => {
-  const LOOP = 6; // seconds, must match --T in banner.css
+  const T = 15; // loop length, seconds
   const params = new URLSearchParams(location.search);
   const capture = params.has("capture");
+  const ASSETS = new URL("../assets/", document.currentScript.src).href;
 
   /* ───────── fit to viewport ───────── */
   const fit = () => {
@@ -25,7 +31,7 @@
   fit();
 
   /* ───────── HitWave background tiles (positions from Figma) ───────── */
-  const A = "../assets/hitwave/";
+  const A = ASSETS + "hitwave/";
   const g = (a, b) => `linear-gradient(to bottom, ${a}, ${b})`;
   const band = (inset, bg) => `<div style="inset:${inset};background:${bg}"></div>`;
   const triband = (top, mid, bot) =>
@@ -97,16 +103,170 @@
   const flagSvg = (name) =>
     `<svg viewBox="0 0 100 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${FLAGS[name]}</svg>`;
 
-  /* ───────── scrolling country list ───────── */
+  /* ───────── timeline helpers ───────── */
+  const $ = (role) => document.querySelector(`[data-role="${role}"]`);
+  const OUT = "cubic-bezier(0.16, 0.84, 0.24, 1)";
+  const IN = "cubic-bezier(0.6, 0, 0.84, 0.24)";
+  const INOUT = "cubic-bezier(0.65, 0, 0.35, 1)";
+  const SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
+
+  // frames: [[seconds, {transform, opacity}, easingToNext], ...]
+  // The state before the first frame / after the last one is held, so the
+  // loop is seamless as long as the first and last states match.
+  const track = (el, frames) => {
+    if (!el) return;
+    let cur = {};
+    const kf = [];
+    frames.forEach(([t, props, easing]) => {
+      cur = { ...cur, ...props };
+      kf.push({ offset: Math.min(Math.max(t / T, 0), 1), ...cur, easing: easing || "linear" });
+    });
+    const first = { ...kf[0] };
+    kf.unshift({ ...first, offset: 0 });
+    kf.push({ ...cur, offset: 1, easing: "linear" });
+    // fill every keyframe with every property so interpolation is well defined
+    const keys = new Set(kf.flatMap((k) => Object.keys(k)));
+    let carry = {};
+    kf.forEach((k) => {
+      keys.forEach((p) => { if (p !== "offset" && p !== "easing" && !(p in k) && p in carry) k[p] = carry[p]; });
+      carry = { ...carry, ...k };
+    });
+    el.animate(kf, { duration: T * 1000, iterations: Infinity, fill: "both" });
+  };
+
+  // Title lines rise in from below and leave upwards.
+  const title = (role, tin, tout) => {
+    const el = $(role);
+    if (!el) return;
+    el.querySelectorAll(".line > span").forEach((span, i) => {
+      const a = tin + i * 0.08;
+      const b = tout + i * 0.05;
+      track(span, [
+        [a, { transform: "translateY(140%)" }, OUT],
+        [a + 0.7, { transform: "translateY(0%)" }],
+        [b, { transform: "translateY(0%)" }, IN],
+        [b + 0.4, { transform: "translateY(-140%)" }],
+      ]);
+    });
+  };
+
+  // Element pops in with a spring and shrinks away.
+  const pop = (el, tin, tout) =>
+    track(el, [
+      [tin, { transform: "scale(0.6)", opacity: 0 }, SPRING],
+      [tin + 0.55, { transform: "scale(1)", opacity: 1 }],
+      [tout, { transform: "scale(1)", opacity: 1 }, IN],
+      [tout + 0.35, { transform: "scale(0.8)", opacity: 0 }],
+    ]);
+
+  const press = (el, times, depth = 0.95) =>
+    track(el, [[0, { transform: "scale(1)" }]].concat(
+      times.flatMap((t) => [
+        [t, { transform: "scale(1)" }, "ease-out"],
+        [t + 0.12, { transform: `scale(${depth})` }, "ease-out"],
+        [t + 0.35, { transform: "scale(1)" }],
+      ])
+    ));
+
+  /* ───────── scene timing (seconds on the 15 s loop) ───────── */
+  const S1 = [0.15, 2.65];   // «Обновите …»
+  const S2 = [3.0, 5.75];    // «Обновление серверов»
+  const S3 = [6.05, 8.85];   // «Доступ к серверам по всему миру»
+  const S45 = [9.2, 14.3];   // «Доступно для iPhone / iPad» (frames 4 → 5)
+  const PAN = [11.6, 12.8];  // camera move frame 4 → frame 5
+  const LIST_STEPS = [7.15, 7.95]; // Франция → США → Швеция
+  const LIST_MOVE = 0.45;
+
+  // 1 — App Store phone
+  title("title1", S1[0], S1[1]);
+  const p1 = $("phone1");
+  if (p1) {
+    const [fx, fy] = (p1.dataset.from || "110,240").split(",").map(Number);
+    track(p1, [
+      [0, { transform: `translate(${fx}px, ${fy}px)`, opacity: 0 }, OUT],
+      [0.95, { transform: "translate(0px, 0px)", opacity: 1 }],
+      [S1[1] - 0.05, { transform: "translate(0px, 0px)", opacity: 1 }, IN],
+      [S1[1] + 0.4, { transform: `translate(${fx}px, ${fy}px)`, opacity: 0 }],
+    ]);
+  }
+  track($("tap"), [
+    [1.35, { transform: "scale(1.4)", opacity: 0 }, "ease-out"],
+    [1.55, { transform: "scale(1)", opacity: 1 }, "ease-in-out"],
+    [1.7, { transform: "scale(0.82)", opacity: 1 }, "ease-in-out"],
+    [1.85, { transform: "scale(1)", opacity: 1 }, "ease-out"],
+    [2.25, { transform: "scale(1.7)", opacity: 0 }],
+  ]);
+
+  // 2 — update control
+  title("title2", S2[0], S2[1]);
+  pop($("upd"), S2[0] + 0.3, S2[1]);
+  press($("upd-press"), [4.1, 4.9]);
+  track($("upd-spin"), [
+    [4.15, { transform: "rotate(0deg)" }, INOUT],
+    [4.8, { transform: "rotate(360deg)" }],
+    [4.95, { transform: "rotate(360deg)" }, INOUT],
+    [5.6, { transform: "rotate(720deg)" }],
+  ]);
+
+  // 3 — flag + country list
+  title("title3", S3[0], S3[1]);
+  pop($("flag"), S3[0] + 0.2, S3[1] - 0.05);
+  track($("countries"), [
+    [S3[0] + 0.2, { transform: "translateX(40px)", opacity: 0 }, OUT],
+    [S3[0] + 0.9, { transform: "translateX(0px)", opacity: 1 }],
+    [S3[1] - 0.1, { transform: "translateX(0px)", opacity: 1 }, IN],
+    [S3[1] + 0.3, { transform: "translateX(40px)", opacity: 0 }],
+  ]);
+  const lines = $("lines");
+  if (lines && lines.dataset.scene3) {
+    const base = parseFloat(lines.dataset.opacity);
+    const s3 = parseFloat(lines.dataset.scene3);
+    track(lines, [
+      [S3[0] - 0.3, { opacity: base }, "ease-in-out"],
+      [S3[0] + 0.3, { opacity: s3 }],
+      [S3[1] - 0.2, { opacity: s3 }, "ease-in-out"],
+      [S3[1] + 0.4, { opacity: base }],
+    ]);
+  }
+
+  // 4 → 5 — phone with the app, camera pans from the server list to the home screen
+  title("title45", S45[0], S45[1]);
+  const p45 = $("phone45");
+  if (p45) {
+    const [fx, fy] = (p45.dataset.from || "90,280").split(",").map(Number);
+    const [dx, dy, sc, rot] = p45.dataset.frame5.split(",").map(Number);
+    const f4 = "translate(0px, 0px) scale(1) rotate(0deg)";
+    const f5 = `translate(${dx}px, ${dy}px) scale(${sc}) rotate(${rot}deg)`;
+    const f5out = `translate(${dx + fx}px, ${dy + fy}px) scale(${sc}) rotate(${rot}deg)`;
+    track(p45, [
+      [S45[0] - 0.05, { transform: `translate(${fx}px, ${fy}px) scale(1) rotate(0deg)`, opacity: 0 }, OUT],
+      [S45[0] + 0.95, { transform: f4, opacity: 1 }],
+      [PAN[0], { transform: f4, opacity: 1 }, INOUT],
+      [PAN[1], { transform: f5, opacity: 1 }],
+      [S45[1] - 0.05, { transform: f5, opacity: 1 }, IN],
+      [S45[1] + 0.45, { transform: f5out, opacity: 0 }],
+    ]);
+  }
+  pop($("cta"), S45[0] + 0.45, S45[1] - 0.1);
+  press($("cta-face"), [10.7, 13.4], 0.93);
+  track($("cta-ring"), [
+    [10.8, { transform: "scale(1)", opacity: 0 }],
+    [10.82, { transform: "scale(1)", opacity: 0.6 }, "ease-out"],
+    [11.5, { transform: "scale(1.35)", opacity: 0 }],
+    [13.5, { transform: "scale(1)", opacity: 0 }],
+    [13.52, { transform: "scale(1)", opacity: 0.6 }, "ease-out"],
+    [14.2, { transform: "scale(1.35)", opacity: 0 }],
+  ]);
+
+  /* ───────── scrolling country list (JS-driven, scene 3) ───────── */
   const NAMES = ["Германия", "Турция", "Франция", "США", "Швеция"];
   const lists = [...document.querySelectorAll("[data-countries]")].map((root) => {
     const flag = document.querySelector(root.dataset.countries);
     const STEP = 78;
     const CENTER = 122.68; // top of the active row in Figma
-    const N = 14;
-    const OFFSET = 4; // item index that sits in the centre at t=0 → Франция
+    const OFFSET = 4; // item index in the centre at rest → Франция
     const items = [];
-    for (let j = 0; j < N; j++) {
+    for (let j = 0; j < 10; j++) {
       const p = document.createElement("p");
       p.className = "item";
       p.textContent = NAMES[(j + 2 - OFFSET + NAMES.length * 4) % NAMES.length];
@@ -122,17 +282,13 @@
         if (b !== shownB) { cardB.innerHTML = flagSvg(b); shownB = b; }
       } };
   });
-
-  // Five steps (Франция → США → Швеция → Германия → Турция → Франция) between intro and outro.
-  const STEPS = [1.5, 2.25, 3.0, 3.75, 4.5];
-  const MOVE = 0.45;
   const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
   const renderLists = (t) => {
     let s = 0, p = 0;
-    for (const st of STEPS) {
-      if (t >= st + MOVE) s += 1;
-      else if (t > st) { p = ease((t - st) / MOVE); break; }
+    for (const st of LIST_STEPS) {
+      if (t >= st + LIST_MOVE) s += 1;
+      else if (t > st) { p = ease((t - st) / LIST_MOVE); break; }
       else break;
     }
     const scroll = s + p;
@@ -143,9 +299,7 @@
         el.style.transform = `translateY(${L.CENTER + d * L.STEP}px)`;
         el.style.opacity = op.toFixed(3);
       });
-      const cur = NAMES[(2 + s) % NAMES.length];
-      const next = NAMES[(3 + s) % NAMES.length];
-      L.set(cur, next);
+      L.set(NAMES[(2 + s) % NAMES.length], NAMES[(3 + s) % NAMES.length]);
       const ang = p * 180;
       L.cardA.style.transform = `perspective(260px) rotateX(${ang}deg)`;
       L.cardB.style.transform = `perspective(260px) rotateX(${ang - 180}deg)`;
@@ -153,28 +307,27 @@
   };
 
   /* ───────── clock ───────── */
-  const seek = (sec) => {
-    const t = ((sec % LOOP) + LOOP) % LOOP;
+  const wrap = (sec) => ((sec % T) + T) % T;
+  window.__seek = (sec) => {
     document.getAnimations().forEach((a) => {
       a.pause();
       a.currentTime = sec * 1000;
     });
-    renderLists(t);
+    renderLists(wrap(sec));
   };
-  window.__seek = seek;
-  window.__loop = LOOP;
+  window.__loop = T;
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fixed = params.get("t");
   if (capture || reduced || fixed !== null) {
-    seek(fixed !== null ? parseFloat(fixed) : capture ? 0 : 2.4);
+    window.__seek(fixed !== null ? parseFloat(fixed) : capture ? 0 : 1.8);
     return;
   }
-  // Lock every CSS animation to one shared start so CSS and JS stay in sync.
+  // Lock every animation to one shared start so CSS, WAAPI and JS stay in sync.
   const t0 = document.timeline.currentTime;
   document.getAnimations().forEach((a) => (a.startTime = t0));
   const tick = (now) => {
-    renderLists((((now - t0) / 1000) % LOOP + LOOP) % LOOP);
+    renderLists(wrap((now - t0) / 1000));
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

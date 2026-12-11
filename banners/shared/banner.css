@@ -26,12 +26,8 @@
 }
 
 :root {
-  /* Loop length. Every keyframe below is laid out on this timeline. */
-  --T: 6s;
   --sf: "SF Pro Display", "SF Pro", -apple-system, BlinkMacSystemFont, "Inter Var", sans-serif;
   --sf-expanded: "SF Pro Expanded", "SF Pro", "SF Pro Display", "Montserrat Var", sans-serif;
-  --ease-out: cubic-bezier(0.16, 0.84, 0.24, 1);
-  --ease-in: cubic-bezier(0.6, 0, 0.84, 0.24);
 }
 
 * { box-sizing: border-box; }
@@ -73,7 +69,10 @@ html, body {
 
 .abs { position: absolute; }
 
-/* ───────── Title: each line rises out of its own mask ───────── */
+/* Every animated element starts hidden; banner.js drives them on one timeline. */
+[data-role] { will-change: transform, opacity; }
+
+/* ───────── Titles: each line rises out of its own mask ───────── */
 
 .title {
   position: absolute;
@@ -88,17 +87,7 @@ html, body {
   padding-bottom: 0.14em;
   margin-bottom: -0.14em;
 }
-.title .line > span {
-  display: inline-block;
-  animation: rise var(--T) infinite both;
-  animation-delay: calc(var(--i, 0) * 0.09s);
-}
-
-@keyframes rise {
-  0%, 3% { transform: translateY(140%); animation-timing-function: var(--ease-out); }
-  15%, 86% { transform: translateY(0); animation-timing-function: var(--ease-in); }
-  95%, 100% { transform: translateY(-140%); }
-}
+.title .line > span { display: inline-block; transform: translateY(140%); }
 
 /* ───────── HitBox ───────── */
 
@@ -119,7 +108,11 @@ html, body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  animation: drift var(--T) ease-in-out infinite;
+}
+.lines .drift {
+  position: absolute;
+  inset: 0;
+  animation: drift 7.5s ease-in-out infinite;
 }
 .lines img {
   position: absolute;
@@ -165,7 +158,7 @@ html, body {
 .tile {
   position: absolute;
   overflow: hidden;
-  animation: tile-float var(--T) ease-in-out infinite;
+  animation: tile-float 7.5s ease-in-out infinite;
   animation-delay: var(--d, 0s);
 }
 .tile > div, .tile > img {
@@ -184,12 +177,12 @@ html, body {
   position: absolute;
   width: 0;
   height: 0;
-  animation: phone-in var(--T) infinite both;
+  opacity: 0;
 }
 .phone .float {
   position: absolute;
   inset: 0;
-  animation: float calc(var(--T) / 2) ease-in-out infinite;
+  animation: float 3s ease-in-out infinite;
 }
 .phone .rot {
   position: absolute;
@@ -199,14 +192,6 @@ html, body {
   position: absolute;
   display: block;
   max-width: none;
-}
-
-@keyframes phone-in {
-  0%, 4% { transform: translate(var(--from-x, 120px), var(--from-y, 260px)); opacity: 0; animation-timing-function: var(--ease-out); }
-  5% { opacity: 1; }
-  24%, 86% { transform: translate(0, 0); opacity: 1; animation-timing-function: var(--ease-in); }
-  95% { opacity: 1; }
-  96%, 100% { transform: translate(var(--from-x, 120px), var(--from-y, 260px)); opacity: 0; }
 }
 @keyframes float {
   0%, 100% { transform: translateY(0); }
@@ -223,30 +208,12 @@ html, body {
   background: rgba(255, 255, 255, 0.55);
   border: 2px solid rgba(255, 255, 255, 0.9);
   box-shadow: 0 4px 18px rgba(0, 40, 120, 0.35);
-  animation: tap var(--T) infinite both;
-}
-@keyframes tap {
-  0%, 36% { transform: scale(1.4); opacity: 0; }
-  40% { transform: scale(1); opacity: 1; }
-  44% { transform: scale(0.82); opacity: 1; }
-  48% { transform: scale(1); opacity: 1; }
-  56% { transform: scale(1.7); opacity: 0; }
-  57%, 100% { transform: scale(1.4); opacity: 0; }
+  opacity: 0;
 }
 
 /* ───────── Buttons ───────── */
 
-.pop {
-  position: absolute;
-  animation: pop var(--T) infinite both;
-  animation-delay: var(--delay, 0s);
-}
-@keyframes pop {
-  0%, 12% { transform: scale(0.6); opacity: 0; animation-timing-function: var(--ease-out); }
-  21% { transform: scale(1.05); opacity: 1; }
-  26%, 86% { transform: scale(1); opacity: 1; animation-timing-function: var(--ease-in); }
-  94%, 100% { transform: scale(0.8); opacity: 0; }
-}
+.pop { position: absolute; opacity: 0; }
 
 .cta {
   display: flex;
@@ -263,36 +230,9 @@ html, body {
   letter-spacing: -0.6009px;
   line-height: 1;
   white-space: nowrap;
-  animation: cta-press var(--T) infinite both;
-}
-@keyframes cta-press {
-  0%, 40% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 139, 255, 0.55); }
-  42% { transform: scale(0.94); box-shadow: 0 0 0 0 rgba(0, 139, 255, 0.55); }
-  46% { transform: scale(1); }
-  58% { box-shadow: 0 0 0 22px rgba(0, 139, 255, 0); }
-  59%, 64% { box-shadow: 0 0 0 0 rgba(0, 139, 255, 0); }
-  64.1% { box-shadow: 0 0 0 0 rgba(0, 139, 255, 0.45); }
-  76% { box-shadow: 0 0 0 22px rgba(0, 139, 255, 0); }
-  77%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 139, 255, 0); }
 }
 
-/* "Обновить ⟳" update control: press twice, icon spins on each press. */
-.press { animation: press var(--T) infinite both; }
-@keyframes press {
-  0%, 29% { transform: scale(1); }
-  31% { transform: scale(0.95); }
-  35%, 59% { transform: scale(1); }
-  61% { transform: scale(0.95); }
-  65%, 100% { transform: scale(1); }
-}
-.spin { animation: spin var(--T) infinite both; }
-@keyframes spin {
-  0%, 30% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
-  52%, 60% { transform: rotate(360deg); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
-  82%, 100% { transform: rotate(720deg); }
-}
-
-/* ───────── Country list (banner 3) ───────── */
+/* ───────── Country list (scene 3) ───────── */
 
 .flag {
   position: absolute;
@@ -300,8 +240,7 @@ html, body {
   height: 89.796px;
   border-radius: 24.507px;
   overflow: hidden;
-  animation: pop var(--T) infinite both;
-  animation-delay: 0.1s;
+  opacity: 0;
 }
 .flag .card {
   position: absolute;
@@ -317,7 +256,7 @@ html, body {
   top: 0;
   height: 314px;
   width: 260px;
-  animation: list-in var(--T) infinite both;
+  opacity: 0;
 }
 .countries .item {
   position: absolute;
@@ -332,9 +271,4 @@ html, body {
   letter-spacing: -1.2026px;
   white-space: nowrap;
   will-change: transform, opacity;
-}
-@keyframes list-in {
-  0%, 6% { opacity: 0; transform: translateX(40px); animation-timing-function: var(--ease-out); }
-  20%, 88% { opacity: 1; transform: translateX(0); animation-timing-function: var(--ease-in); }
-  96%, 100% { opacity: 0; transform: translateX(40px); }
 }

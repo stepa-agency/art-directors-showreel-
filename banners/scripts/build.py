@@ -64,14 +64,51 @@ def cta(left, top):
     )
 
 
-def update_control(left, top, w, h, face_style, overlay, text_style, icon, icon_size, icon_left):
+LBL = ("position:absolute;transform:translateY(-50%);font-family:var(--sf);font-weight:510;"
+       "font-size:12px;letter-spacing:-0.12px;line-height:1.4;white-space:nowrap;")
+
+
+def update_hitbox(left, top, k):
+    """«Обновить» control exactly as in the app (HitBox file, node 4331:9752).
+
+    Built at the app's native size (99 × 32) and zoomed by k; the keyframes in
+    banner.js are the ones from the Figma motion timeline.
+    """
     return (
-        f'<div class="pop" data-role="upd" style="left:{left}px;top:{top}px;width:{w}px;height:{h}px">'
-        f'<div data-role="upd-press" style="position:absolute;inset:0;{face_style}">{overlay}'
-        f'<span class="abs" style="transform:translateY(-50%);font-family:var(--sf);font-weight:510;'
-        f'line-height:1.4;color:#000;white-space:nowrap;{text_style}">Обновить</span>'
-        f'<img class="abs" data-role="upd-spin" src="{icon}" style="left:{icon_left}px;top:0;'
-        f'width:{icon_size}px;height:{icon_size}px" alt=""></div></div>'
+        f'<div class="pop" data-role="upd" style="left:{left}px;top:{top}px;width:{99 * k:.3f}px;height:{32 * k:.3f}px">'
+        f'<div class="abs" style="left:0;top:0;width:99px;height:32px;zoom:{k}">'
+        '<div class="abs" data-role="ub-frame" style="left:0;top:0;width:99px;height:32px;'
+        'background:#ebebf2;border-radius:2px;overflow:hidden">'
+        f'<span data-role="ub-l0" style="{LBL}left:9px;top:15.5px;color:#000">Обновить</span>'
+        f'<span data-role="ub-l1" style="{LBL}left:9px;top:15.5px;color:#e0eefc;opacity:0;translate:0 4px">Обновление...</span>'
+        f'<span data-role="ub-l2" style="{LBL}left:9px;top:15.5px;color:#000;opacity:0;translate:0 4px">Обновлено</span>'
+        '<img class="abs" data-role="ub-reload" src="../assets/hitbox/btn-reload.svg" '
+        'style="left:67px;top:0;width:32px;height:32px" alt="">'
+        '<div class="abs" data-role="ub-squares" style="left:94px;top:0;width:32px;height:32px;opacity:0">'
+        '<div class="abs" data-role="ub-sq-l" style="left:11.5px;top:8px;width:9px;height:9px;background:#e0eefc"></div>'
+        '<div class="abs" data-role="ub-sq-s" style="left:13.5px;top:19px;width:5px;height:5px;background:#e0eefc"></div>'
+        '</div>'
+        '<img class="abs" data-role="ub-success" src="../assets/hitbox/btn-success.svg" '
+        'style="left:76px;top:0;width:32px;height:32px;opacity:0;translate:18px 0;rotate:-45deg;scale:0.25" alt="">'
+        '</div></div></div>'
+    )
+
+
+def update_hitwave(left, top, k):
+    """«Обновить» control exactly as in the app (HitWave file, node 4156:24536)."""
+    return (
+        f'<div class="pop" data-role="upd" style="left:{left - 4 * k:.3f}px;top:{top}px;width:{103 * k:.3f}px;height:{32 * k:.3f}px">'
+        f'<div class="abs" style="left:0;top:0;width:103px;height:32px;zoom:{k}">'
+        '<div class="abs" data-role="uw-face" style="left:4px;top:0;width:99px;height:32px;'
+        'background:#dbffe0;border-radius:40px"></div>'
+        f'<span data-role="uw-label" style="{LBL}left:13px;top:16px;color:#000">Обновить</span>'
+        '<div class="abs" style="left:71px;top:0;width:32px;height:32px">'
+        '<div class="abs" data-role="uw-reload" style="inset:0">'
+        '<svg class="abs" data-role="uw-icon" viewBox="0 0 19.5898 18.067" style="left:6.2px;top:6.97px;width:19.59px;height:18.067px;fill:#000">'
+        '<path d="M5.33594 6.51367L3.22754 5.11133C2.52571 6.26278 2.12117 7.61476 2.12109 9.0625C2.12112 13.2619 5.52522 16.666 9.72461 16.666C10.6701 16.666 11.574 16.4939 12.4072 16.1797L12.6543 16.835L12.9014 17.4893C11.9127 17.8621 10.8414 18.0664 9.72461 18.0664C4.75202 18.0664 0.720733 14.0351 0.720703 9.0625C0.720785 7.32931 1.21233 5.70998 2.06152 4.33594L0 2.96484L4.40723 2.10254L5.33594 6.51367ZM9.58398 0.00195312C14.5556 -0.0900763 18.6607 3.86532 18.7529 8.83691C18.7851 10.5693 18.3231 12.1966 17.5 13.5859L19.5898 14.9209L15.1992 15.8643L14.1895 11.4717L16.3193 12.832C16.9992 11.6681 17.3793 10.3102 17.3525 8.86328C17.2747 4.66462 13.808 1.32352 9.60938 1.40137C8.66417 1.41893 7.76369 1.60795 6.93652 1.9375L6.67773 1.28711L6.41797 0.637695C7.39958 0.2466 8.46737 0.0226581 9.58398 0.00195312Z"/></svg></div>'
+        '<img class="abs" data-role="uw-check" src="../assets/hitwave/btn-check.svg" '
+        'style="inset:0;width:32px;height:32px;opacity:0;rotate:-60deg" alt="">'
+        '</div></div></div>'
     )
 
 
@@ -107,7 +144,7 @@ hitbox = page(
         HB_BG,
         # frames 4 → 5: phone sits under the line pattern
         phone("phone45", "../assets/hitbox/phones.png", 869.76, -17.23, 2122.643, 1591.982, 21.11, COVER,
-              extra='data-from="90,280" data-frame5="-166.62,413.66,0.79262,-0.8"'),
+              extra='data-from="90,280" data-frame5="-88,430,0.79262,-0.8"'),
         HB_LINES,
         # frame 1
         title("title1", ["Обновите", "HitBox"], "left:56.61px;top:37px;font-size:110px;letter-spacing:-2.75px"),
@@ -115,9 +152,7 @@ hitbox = page(
               "height:100%;left:-80.66%;top:0;width:261.33%", extra='data-from="110,240"', tap=(80, -226)),
         # frame 2
         title("title2", ["Обновление", "серверов"], "left:48px;top:73px;" + HB_T74),
-        update_control(596, 86, 433.125, 140, "background:#ebebf2;border-radius:8.75px", "",
-                       "left:39.38px;top:67.63px;font-size:52.5px;letter-spacing:-0.525px",
-                       "../assets/hitbox/reload.svg", 140, 293.13),
+        update_hitbox(646, 90.4, 4.1),
         # frame 3
         countries(606.92, 722.37),
         title("title3", ["Доступ к", "серверам по", "всему миру"], "left:48px;top:37px;" + HB_T74),
@@ -146,10 +181,7 @@ hitwave = page(
         phone("phone1", "../assets/hitwave/phone-appstore.png", 701.84, 488.39, 659.076, 1291.76, 20.75,
               "height:100.08%;left:-81%;top:-0.04%;width:262.01%", extra='data-from="110,240"', tap=(82, -226)),
         # frame 2
-        update_control(710, 103, 340, 110, "background:#fff;border-radius:60px",
-                       '<div class="abs" style="inset:0;background:#38ff522e;border-radius:137.5px"></div>',
-                       "left:30.94px;top:53.06px;font-size:41.25px;letter-spacing:-0.4125px",
-                       "../assets/hitwave/reload.svg", 110, 230.31),
+        update_hitwave(710, 103, 3.4375),
         title("title2", ["Обновление", "серверов"], "left:50px;bottom:88px;" + HW_T81),
         # frame 3
         title("title3", ["Доступ к", "серверам по", "всему миру"], "left:50px;bottom:52px;" + HW_T81),

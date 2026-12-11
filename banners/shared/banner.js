@@ -16,7 +16,7 @@
  *             ?t=4.2    — freeze on a given second
  */
 (() => {
-  const T = 15; // loop length, seconds
+  const T = 17.55; // loop length, seconds (scene 2 runs the real app button)
   const params = new URLSearchParams(location.search);
   const capture = params.has("capture");
   const ASSETS = new URL("../assets/", document.currentScript.src).href;
@@ -170,12 +170,14 @@
 
   /* ───────── scene timing (seconds on the 15 s loop) ───────── */
   const S1 = [0.15, 2.65];   // «Обновите …»
-  const S2 = [3.0, 5.75];    // «Обновление серверов»
-  const S3 = [6.05, 8.85];   // «Доступ к серверам по всему миру»
-  const S45 = [9.2, 14.3];   // «Доступно для iPhone / iPad» (frames 4 → 5)
-  const PAN = [11.6, 12.8];  // camera move frame 4 → frame 5
-  const LIST_STEPS = [7.15, 7.95]; // Франция → США → Швеция
+  const S2 = [3.0, 8.3];     // «Обновление серверов» — long enough for the real app button
+  const SH = S2[1] - 5.75;   // everything after scene 2 moves by this much
+  const S3 = [6.05 + SH, 8.85 + SH];   // «Доступ к серверам по всему миру»
+  const S45 = [9.2 + SH, 14.3 + SH];   // «Доступно для iPhone / iPad» (frames 4 → 5)
+  const PAN = [11.6 + SH, 12.8 + SH];  // camera move frame 4 → frame 5
+  const LIST_STEPS = [7.15 + SH, 7.95 + SH]; // Франция → США → Швеция
   const LIST_MOVE = 0.45;
+  const PRESS = S2[0] + 1.0; // the tap on «Обновить»
 
   // 1 — App Store phone
   title("title1", S1[0], S1[1]);
@@ -197,16 +199,80 @@
     [2.25, { transform: "scale(1.7)", opacity: 0 }],
   ]);
 
-  // 2 — update control
+  // 2 — update control: the app's own motion, keyframe for keyframe.
+  // Figma motion timelines: HitBox «Button — Light» 4331:9679 (6.965 s),
+  // HitWave «Button — Light» 4156:24524 (9.1435 s). Both press at 1.5678 s.
   title("title2", S2[0], S2[1]);
   pop($("upd"), S2[0] + 0.3, S2[1]);
-  press($("upd-press"), [4.1, 4.9]);
-  track($("upd-spin"), [
-    [4.15, { transform: "rotate(0deg)" }, INOUT],
-    [4.8, { transform: "rotate(360deg)" }],
-    [4.95, { transform: "rotate(360deg)" }, INOUT],
-    [5.6, { transform: "rotate(720deg)" }],
-  ]);
+  const bz = (a, b, c, d) => `cubic-bezier(${a}, ${b}, ${c}, ${d})`;
+  const E1 = bz(0.649, 0.004, 0.413, 0.994), E2 = bz(0.64, 0, 0.33, 1), E3 = bz(0.5, 0, 0.5, 1),
+    E4 = bz(0.64, 0, 0.3, 1.07), E5 = bz(0.64, 0, 0.308, 1.262), E6 = bz(0.637, 0, 0.3, 1.075),
+    QA = bz(0.22, 1, 0.36, 1), QB = bz(0.48, 0, 0.78, 0.42), QC = bz(0.15, 0.62, 0.25, 1),
+    QD = bz(0.22, 0, 0.22, 1), QE = bz(0.22, 0.72, 0.3, 1);
+  // stops: [percent of the Figma timeline, value, easing to the next stop]
+  const fig = (role, D, prop, stops, fmt = (v) => v) => {
+    const el = $(role);
+    if (!el) return;
+    const base = PRESS - 1.5678;
+    track(el, stops.map(([pc, v, e]) => [base + (pc / 100) * D, { [prop]: fmt(v) }, e]));
+  };
+  const px = (v) => `${v}px`, deg = (v) => `${v}deg`, ty = (v) => `0px ${v}px`, tx = (v) => `${v}px 0px`;
+
+  if ($("ub-frame")) {
+    const D = 6.965031;
+    const T6 = [25.38, 30.19, 68.668, 73.223, 90.419, 95.229];
+    const six = (vals) => T6.map((t, i) => [t, vals[i], i % 2 === 0 ? E2 : undefined]);
+    fig("ub-frame", D, "scale", [[22.509, 1, E1], [23.916, 0.96, E1], [25.38, 1]]);
+    fig("ub-frame", D, "width", six([99, 126, 126, 108, 108, 99]), px);
+    fig("ub-frame", D, "backgroundColor", six(["#ebebf2", "#000", "#000", "#e0eefc", "#e0eefc", "#ebebf2"]));
+    fig("ub-frame", D, "translate", six([0, -27, -27, -9, -9, 0]), tx);
+    fig("ub-l0", D, "opacity", [[25.38, 1, E3], [26.351, 0], [91.137, 0, E3], [93.291, 1]]);
+    fig("ub-l0", D, "translate", [[25.38, 0, E2], [27.318, -4, E2], [90.419, 4, E2], [93.291, 0]], ty);
+    fig("ub-l1", D, "opacity", [[27.279, 0, E3], [30.19, 1], [68.668, 1, E3], [70.142, 0]]);
+    fig("ub-l1", D, "translate", [[27.279, 4, E2], [30.19, 0], [68.668, 0, E2], [71.577, -4]], ty);
+    fig("ub-l2", D, "opacity", [[70.142, 0, E3], [73.223, 1], [90.419, 1, E3], [91.855, 0]]);
+    fig("ub-l2", D, "translate", [[70.142, 4, E2], [73.223, 0], [90.419, 0, E2], [93.291, -4]], ty);
+    fig("ub-reload", D, "opacity", [[25.38, 1, E3], [28.252, 0], [91.855, 0, E3], [96.41, 1]]);
+    fig("ub-reload", D, "rotate", [[22.509, 0, E4], [32.559, 360, E4], [91.855, 540, E4], [99.061, 720]], deg);
+    fig("ub-reload", D, "translate", [[25.38, 0, E2], [30.19, 27, E2], [90.419, 9, E2], [95.229, 0]], tx);
+    fig("ub-squares", D, "opacity", [[26.816, 0, E3], [30.19, 1], [68.668, 1, E3], [69.96, 0]]);
+    fig("ub-squares", D, "translate", [[68.668, 0, E2], [73.223, -18]], tx);
+    // swapping squares: four hops
+    const TS = [30.19, 34.21, 40.297, 41.676, 45.696, 51.783, 53.162, 57.182, 63.269, 64.648, 68.668];
+    const ES = [E4, QA, undefined];
+    const hop = (big, small) => TS.map((t, i) => [t, i % 3 === 1 ? small : big, ES[i % 3]]);
+    const TY = [30.19, 34.21, 37.254, 40.297, 41.676, 45.696, 48.74, 51.783, 53.162, 57.182, 60.226, 63.269, 64.648, 68.668];
+    const EY = [QB, QC, QD, undefined];
+    const yTrack = (vals) => TY.map((t, i) => [t, vals[i], i === 12 ? QE : EY[i % 4]]);
+    for (const [role, big, small, dx, ys] of [
+      ["ub-sq-l", 9, 4, 2.5, [0, 6, 8.12, 7, 7, 6, -1.12, 0, 0, 6, 8.12, 7, 7, 6]],
+      ["ub-sq-s", 5, 4, 0.5, [0, -5, -12.33, -11, -11, -5, 1.33, 0, 0, -5, -12.33, -11, -11, -5]],
+    ]) {
+      fig(role, D, "width", hop(big, small), px);
+      fig(role, D, "height", hop(big, small), px);
+      fig(role, D, "marginLeft", hop(0, dx), px);
+      fig(role, D, "translate", yTrack(ys), ty);
+    }
+    fig("ub-success", D, "opacity", [[68.668, 0, E3], [70.391, 1], [91.855, 1, E3], [92.826, 0]]);
+    fig("ub-success", D, "rotate", [[68.668, -45, E5], [73.223, 0]], deg);
+    fig("ub-success", D, "scale", [[68.668, 0.25, E5], [73.223, 1]]);
+    fig("ub-success", D, "translate", [[68.668, 18, E2], [73.223, 0], [90.419, 0, E2], [95.229, -9]], tx);
+  }
+
+  if ($("uw-face")) {
+    const D = 9.143517;
+    fig("uw-face", D, "height", [[17.146, 32, E1], [18.218, 30], [19.333, 32]], px);
+    fig("uw-face", D, "width", [[17.146, 99, E1], [18.218, 97], [19.333, 99, E2], [22.997, 32], [65.267, 32, E2], [68.931, 99]], px);
+    fig("uw-face", D, "translate", [[17.146, "0px 0px", E1], [18.218, "1px 1px"], [19.333, "0px 0px", E2], [22.997, "67px 0px"], [65.267, "67px 0px", E2], [68.931, "0px 0px"]]);
+    fig("uw-face", D, "backgroundColor", [[17.146, "#dbffe0", E3], [19.333, "#b8ffc2", E2], [22.997, "#000", undefined], [65.267, "#000", E2], [68.931, "#b8ffc2"]]);
+    fig("uw-label", D, "opacity", [[19.333, 1, E3], [20.073, 0], [69.831, 0, E3], [71.404, 1]]);
+    fig("uw-reload", D, "rotate", [[17.146, 0, E6], [24.801, 360], [28.083, 360, E4], [35.738, 720], [39.019, 720, E4],
+      [46.675, 1080], [49.956, 1080, E4], [57.612, 1440, E3], [64.197, 1260, E4], [71.85, 1440]], deg);
+    fig("uw-reload", D, "opacity", [[51.155, 1, E3], [54.625, 0], [66.361, 0, E3], [69.831, 1]]);
+    fig("uw-icon", D, "fill", [[19.333, "#000", E3], [21.52, "#b8ffc2"], [66.361, "#b8ffc2", E3], [68.548, "#000"]]);
+    fig("uw-check", D, "opacity", [[51.155, 0, E3], [54.625, 1], [66.361, 1, E3], [67.101, 0]]);
+    fig("uw-check", D, "rotate", [[51.155, -60, E5], [54.625, 0]], deg);
+  }
 
   // 3 — flag + country list
   title("title3", S3[0], S3[1]);
@@ -248,14 +314,14 @@
     ]);
   }
   pop($("cta"), S45[0] + 0.45, S45[1] - 0.1);
-  press($("cta-face"), [10.7, 13.4], 0.93);
+  press($("cta-face"), [10.7 + SH, 13.4 + SH], 0.93);
   track($("cta-ring"), [
-    [10.8, { transform: "scale(1)", opacity: 0 }],
-    [10.82, { transform: "scale(1)", opacity: 0.6 }, "ease-out"],
-    [11.5, { transform: "scale(1.35)", opacity: 0 }],
-    [13.5, { transform: "scale(1)", opacity: 0 }],
-    [13.52, { transform: "scale(1)", opacity: 0.6 }, "ease-out"],
-    [14.2, { transform: "scale(1.35)", opacity: 0 }],
+    [10.8 + SH, { transform: "scale(1)", opacity: 0 }],
+    [10.82 + SH, { transform: "scale(1)", opacity: 0.6 }, "ease-out"],
+    [11.5 + SH, { transform: "scale(1.35)", opacity: 0 }],
+    [13.5 + SH, { transform: "scale(1)", opacity: 0 }],
+    [13.52 + SH, { transform: "scale(1)", opacity: 0.6 }, "ease-out"],
+    [14.2 + SH, { transform: "scale(1.35)", opacity: 0 }],
   ]);
 
   /* ───────── scrolling country list (JS-driven, scene 3) ───────── */

@@ -39,17 +39,21 @@
   font-stretch: 75% 100%;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
+/* HitWave uses the app's own face, SF Pro Expanded (Apple licence: not redistributed here).
+   A Mac with SF Pro installed picks it up via local(); for renders elsewhere drop the
+   OTFs from Apple's SF-Pro.dmg into fonts/local/ (git-ignored). */
 @font-face {
-  font-family: "Unbounded Var";
-  src: url("../fonts/unbounded-cyrillic-wght-normal.woff2") format("woff2-variations");
-  font-weight: 200 900;
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  font-family: "HitWave App";
+  src: local("SF Pro Expanded Semibold"), local("SFProExpanded-Semibold"),
+       url("../fonts/local/SF-Pro-Expanded-Semibold.otf") format("opentype");
+  font-weight: 560 700;
 }
 @font-face {
-  font-family: "Unbounded Var";
-  src: url("../fonts/unbounded-latin-wght-normal.woff2") format("woff2-variations");
-  font-weight: 200 900;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  font-family: "HitWave App";
+  src: local("SF Pro Expanded Medium"), local("SFProExpanded-Medium"),
+       url("../fonts/local/SF-Pro-Expanded-Medium.otf") format("opentype");
+  font-weight: 450 559;
 }
 
 :root {
@@ -60,8 +64,7 @@
   --display: var(--sf);
 }
 .hitbox { --display: "Tektur Var", var(--sf); }
-.hitwave { --display: "Unbounded Var", var(--sf); }
-.hitwave .countries .item { font-size: 40px; letter-spacing: -0.8px; }
+.hitwave { --display: "HitWave App", var(--sf-expanded); }
 
 * { box-sizing: border-box; }
 
@@ -169,7 +172,7 @@ html, body {
 
 .hitwave .title {
   font-family: var(--display);
-  font-weight: 700;
+  font-weight: 600;
 }
 .hitwave .title .line > span {
   color: transparent;

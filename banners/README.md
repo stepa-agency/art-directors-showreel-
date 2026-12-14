@@ -73,7 +73,7 @@ banners/
   shared/core.js           общее: плитки, флаги, анимация кнопки из приложения
   shared/bold.css|js       смелые версии
   assets/                  картинки и SVG из Figma
-  fonts/                   Tektur, Unbounded, Inter, Montserrat (все OFL)
+  fonts/                   Tektur, Inter, Montserrat (OFL); fonts/local/ — SF Pro для рендера, не в git
   scripts/build.py         генерирует HTML (вся геометрия из Figma)
   scripts/render.js        покадровый экспорт в MP4 и GIF
 ```
@@ -95,9 +95,12 @@ node banners/scripts/render.js       # MP4 и GIF (нужны Playwright и ffmp
 Баннер стоит внутри ЛК, поэтому его шрифты специально отличаются от SF Pro интерфейса:
 
 - **HitBox — Tektur** (угловатый техно-гротеск, перекликается с шестигранниками бренда);
-- **HitWave — Unbounded** (широкий и мягкий, близок к растянутому начертанию в макете).
+- **HitWave — SF Pro Expanded**, шрифт самого приложения HitWave (Semibold в заголовках и CTA, Medium в списке стран).
 
-Ими набраны заголовки, CTA «Обновить» и список стран. Оба шрифта под лицензией OFL и лежат в `fonts/`.
+Ими набраны заголовки, CTA «Обновить» и список стран. Tektur под лицензией OFL и лежит в `fonts/`.
+SF Pro Expanded в репозиторий не кладём: лицензия Apple это не разрешает. На Mac с установленным SF Pro
+страница берёт системный шрифт. Для рендера в другом месте положи `SF-Pro-Expanded-Semibold.otf` и
+`SF-Pro-Expanded-Medium.otf` из `SF-Pro.dmg` с developer.apple.com/fonts в `fonts/local/` (папка в .gitignore).
 Кнопка «Обновить» из приложения (кадр 2) остаётся на SF Pro: это кусок интерфейса приложения,
 а в видео вместо SF Pro подставляется Inter.
 

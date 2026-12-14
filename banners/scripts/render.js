@@ -4,8 +4,8 @@
  * and GIF (1100 × 314, 25 fps). Frames are rendered deterministically
  * through window.__seek(t).
  *
- *   node banners/scripts/render.js          # both banners
- *   node banners/scripts/render.js hitwave  # only one
+ *   node banners/scripts/render.js                  # all four banners
+ *   node banners/scripts/render.js hitbox,hitwave   # only these
  *
  * Needs Playwright (Chromium) and ffmpeg.
  */
@@ -19,7 +19,9 @@ const ROOT = path.resolve(__dirname, "..");
 const FPS = 30;
 const filter = process.argv[2] || "";
 
-const pages = ["hitbox", "hitwave", "hitbox-bold", "hitwave-bold"].filter((p) => p.includes(filter));
+// no argument: all pages; otherwise a comma-separated list of exact names, e.g. "hitbox,hitwave"
+const ALL = ["hitbox", "hitwave", "hitbox-bold", "hitwave-bold"];
+const pages = filter ? ALL.filter((p) => filter.split(",").includes(p)) : ALL;
 
 (async () => {
   const browser = await chromium.launch();

@@ -73,7 +73,7 @@ banners/
   shared/core.js           общее: плитки, флаги, анимация кнопки из приложения
   shared/bold.css|js       смелые версии
   assets/                  картинки и SVG из Figma
-  fonts/                   Inter и Montserrat (OFL), запасные шрифты вместо SF Pro
+  fonts/                   Tektur, Unbounded, Inter, Montserrat (все OFL)
   scripts/build.py         генерирует HTML (вся геометрия из Figma)
   scripts/render.js        покадровый экспорт в MP4 и GIF
 ```
@@ -92,7 +92,13 @@ node banners/scripts/render.js       # MP4 и GIF (нужны Playwright и ffmp
 
 ## Шрифты
 
-В макетах SF Pro (HitBox — Medium, HitWave — Expanded Semibold). На macOS страницы берут системный
-SF Pro. В экспортированных MP4/GIF вместо него Inter (HitBox) и Montserrat (HitWave), поэтому начертание
-заголовков немного отличается. Для видео с точным шрифтом запусти `render.js` на Mac с установленными
-SF Pro / SF Pro Expanded.
+Баннер стоит внутри ЛК, поэтому его шрифты специально отличаются от SF Pro интерфейса:
+
+- **HitBox — Tektur** (угловатый техно-гротеск, перекликается с шестигранниками бренда);
+- **HitWave — Unbounded** (широкий и мягкий, близок к растянутому начертанию в макете).
+
+Ими набраны заголовки, CTA «Обновить» и список стран. Оба шрифта под лицензией OFL и лежат в `fonts/`.
+Кнопка «Обновить» из приложения (кадр 2) остаётся на SF Pro: это кусок интерфейса приложения,
+а в видео вместо SF Pro подставляется Inter.
+
+Шрифт задаётся переменной `--display` в `shared/banner.css`.

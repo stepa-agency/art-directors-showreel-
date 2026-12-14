@@ -149,7 +149,7 @@ hitbox = page(
               extra='data-from="90,280" data-frame5="-88,430,0.79262,-0.8"'),
         HB_LINES,
         # frame 1
-        title("title1", ["Обновите", "HitBox"], "left:56.61px;top:37px;font-size:110px;letter-spacing:-2.75px"),
+        title("title1", ["Обновите", "HitBox"], "left:56.61px;top:44px;font-size:96px;letter-spacing:-1.9px"),
         phone("phone1", "../assets/hitbox/phone-appstore.png", 701.84, 488.39, 659.076, 1291.76, 20.75,
               "height:100%;left:-80.66%;top:0;width:261.33%", extra='data-from="110,240"', tap=(80, -226)),
         # frame 2
@@ -159,7 +159,7 @@ hitbox = page(
         countries(606.92, 722.37),
         title("title3", ["Доступ к", "серверам по", "всему миру"], "left:48px;top:37px;" + HB_T74),
         # frames 4 + 5
-        title("title45", ["Доступно для", "iPhone / iPad"], "left:48px;top:35px;" + HB_T74),
+        title("title45", ["Доступно для", "iPhone / iPad"], "left:48px;top:40px;font-size:66px;letter-spacing:-1.3px;"),
         cta(48, 203),
     ]),
 )
@@ -179,18 +179,18 @@ hitwave = page(
               extra='data-from="90,280" data-frame5="-189.1,454.74,0.87974,0"'),
         # frame 1
         title("title1", ["Обновите", "HitWave"],
-              "left:50px;bottom:73px;font-size:91.32px;letter-spacing:-2.283px;line-height:1.01"),
+              "left:50px;bottom:73px;font-size:76px;letter-spacing:-2.2px;line-height:1.05"),
         phone("phone1", "../assets/hitwave/phone-appstore.png", 701.84, 488.39, 659.076, 1291.76, 20.75,
               "height:100.08%;left:-81%;top:-0.04%;width:262.01%", extra='data-from="110,240"', tap=(82, -226)),
         # frame 2
         update_hitwave(710, 103, 3.4375),
         title("title2", ["Обновление", "серверов"], "left:50px;bottom:88px;" + HW_T81),
         # frame 3
-        title("title3", ["Доступ к", "серверам по", "всему миру"], "left:50px;bottom:52px;" + HW_T81),
+        title("title3", ["Доступ к", "серверам по", "всему миру"], "left:50px;bottom:56px;font-size:64px;letter-spacing:-1.9px;line-height:1.02;"),
         countries(713, 828.45),
         # frames 4 + 5
         title("title45", ["Доступно для", "iPhone / iPad"],
-              "left:50px;bottom:140px;font-size:61.32px;letter-spacing:-1.533px;line-height:1.15"),
+              "left:50px;bottom:140px;font-size:52px;letter-spacing:-1.5px;line-height:1.2"),
         cta(48, 197),
     ]),
 )

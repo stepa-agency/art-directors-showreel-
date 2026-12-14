@@ -42,22 +42,28 @@
 
 /* HitWave uses the app's own face, SF Pro Expanded (Apple licence: not redistributed here).
    A Mac with SF Pro installed picks it up via local(); for renders elsewhere drop the
-   OTFs from Apple's SF-Pro.dmg into fonts/local/ (git-ignored). */
+   static Expanded instances of SF-Pro.ttf (Apple's SF-Pro.dmg) into fonts/local/ (git-ignored). */
+/* The in-app button (scene 2) is SF Pro, like the app; same local-or-file rule. */
+@font-face {
+  font-family: "SF Pro";
+  src: local("SF Pro"), local("SF Pro Text"), url("../fonts/local/SF-Pro.ttf") format("truetype");
+  font-weight: 1 1000;
+}
 @font-face {
   font-family: "HitWave App";
   src: local("SF Pro Expanded Semibold"), local("SFProExpanded-Semibold"),
-       url("../fonts/local/SF-Pro-Expanded-Semibold.otf") format("opentype");
+       url("../fonts/local/SF-Pro-Expanded-Semibold.ttf") format("truetype");
   font-weight: 560 700;
 }
 @font-face {
   font-family: "HitWave App";
   src: local("SF Pro Expanded Medium"), local("SFProExpanded-Medium"),
-       url("../fonts/local/SF-Pro-Expanded-Medium.otf") format("opentype");
+       url("../fonts/local/SF-Pro-Expanded-Medium.ttf") format("truetype");
   font-weight: 450 559;
 }
 
 :root {
-  --sf: "SF Pro Display", "SF Pro", -apple-system, BlinkMacSystemFont, "Inter Var", sans-serif;
+  --sf: "SF Pro", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Var", sans-serif;
   --sf-expanded: "SF Pro Expanded", "SF Pro", "SF Pro Display", "Montserrat Var", sans-serif;
   /* Banner display faces: deliberately unlike the SF Pro of the account UI around the banner.
      The in-app «Обновить» button (scene 2) keeps SF Pro — it is the app itself. */

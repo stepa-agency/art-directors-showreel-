@@ -99,9 +99,16 @@ node banners/scripts/render.js       # MP4 и GIF (нужны Playwright и ffmp
 
 Ими набраны заголовки, CTA «Обновить» и список стран. Tektur под лицензией OFL и лежит в `fonts/`.
 SF Pro Expanded в репозиторий не кладём: лицензия Apple это не разрешает. На Mac с установленным SF Pro
-страница берёт системный шрифт. Для рендера в другом месте положи `SF-Pro-Expanded-Semibold.otf` и
-`SF-Pro-Expanded-Medium.otf` из `SF-Pro.dmg` с developer.apple.com/fonts в `fonts/local/` (папка в .gitignore).
+страница берёт системный шрифт. Для рендера в другом месте возьми `SF-Pro.ttf` из `SF-Pro.dmg` (developer.apple.com/fonts) и положи
+в `fonts/local/` (папка в .gitignore) его и два статичных начертания из него:
+
+```bash
+python3 -c "from fontTools.ttLib import TTFont; from fontTools.varLib.instancer import instantiateVariableFont as I
+for n,w in [('Semibold',650),('Medium',540)]: I(TTFont('SF-Pro.ttf'),{'wdth':132,'opsz':28,'wght':w}).save(f'SF-Pro-Expanded-{n}.ttf')"
+```
+
+Тот же `SF-Pro.ttf` даёт настоящий SF Pro кнопке из приложения (кадр 2) — без него там Inter.
 Кнопка «Обновить» из приложения (кадр 2) остаётся на SF Pro: это кусок интерфейса приложения,
-а в видео вместо SF Pro подставляется Inter.
+в видео SF Pro берётся из `fonts/local/` (см. ниже).
 
 Шрифт задаётся переменной `--display` в `shared/banner.css`.

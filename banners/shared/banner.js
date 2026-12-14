@@ -16,7 +16,7 @@
  *             ?t=4.2    — freeze on a given second
  */
 (() => {
-  const T = 17.55; // loop length, seconds (scene 2 runs the real app button)
+  const T = 15.95; // loop length, seconds (scene 2 runs the real app button)
   const params = new URLSearchParams(location.search);
   const capture = params.has("capture");
   document.documentElement.style.setProperty("--loop", `${T}s`);
@@ -123,7 +123,7 @@
 
   /* ───────── scene timing (seconds on the 15 s loop) ───────── */
   const S1 = [0.15, 2.65];   // «Обновите …»
-  const S2 = [3.0, 8.3];     // «Обновление серверов» — long enough for the real app button
+  const S2 = [3.0, 6.7];     // «Обновление серверов» — the app button, played 1.6× faster
   const SH = S2[1] - 5.75;   // everything after scene 2 moves by this much
   const S3 = [6.05 + SH, 8.85 + SH];   // «Доступ к серверам по всему миру»
   const S45 = [9.2 + SH, 14.3 + SH];   // «Доступно для iPhone / iPad» (frames 4 → 5)
@@ -157,7 +157,7 @@
   // HitWave «Button — Light» 4156:24524 (9.1435 s). Both press at 1.5678 s.
   title("title2", S2[0], S2[1]);
   pop($("upd"), S2[0] + 0.3, S2[1]);
-  BN.appButton(track, $, PRESS);
+  BN.appButton(track, $, PRESS, 1.6);
 
   // 3 — flag + country list
   title("title3", S3[0], S3[1]);

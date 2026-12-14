@@ -60,7 +60,8 @@
   // The app's «Обновить» button, keyframe for keyframe. `press` is the banner time
   // of the tap (1.5678 s into both Figma timelines). Elements are found by
   // data-role: ub-* (HitBox, node 4331:9752) or uw-* (HitWave, node 4156:24536).
-  const appButton = (track, $, press) => {
+  // `speed` > 1 plays the app timeline faster (same keyframes and curves, compressed).
+  const appButton = (track, $, press, speed = 1) => {
   const bz = (a, b, c, d) => `cubic-bezier(${a}, ${b}, ${c}, ${d})`;
   const E1 = bz(0.649, 0.004, 0.413, 0.994), E2 = bz(0.64, 0, 0.33, 1), E3 = bz(0.5, 0, 0.5, 1),
     E4 = bz(0.64, 0, 0.3, 1.07), E5 = bz(0.64, 0, 0.308, 1.262), E6 = bz(0.637, 0, 0.3, 1.075),
@@ -70,8 +71,7 @@
   const fig = (role, D, prop, stops, fmt = (v) => v) => {
     const el = $(role);
     if (!el) return;
-    const base = press - 1.5678;
-    track(el, stops.map(([pc, v, e]) => [base + (pc / 100) * D, { [prop]: fmt(v) }, e]));
+    track(el, stops.map(([pc, v, e]) => [press + ((pc / 100) * D - 1.5678) / speed, { [prop]: fmt(v) }, e]));
   };
   const px = (v) => `${v}px`, deg = (v) => `${v}deg`, ty = (v) => `0px ${v}px`, tx = (v) => `${v}px 0px`;
 

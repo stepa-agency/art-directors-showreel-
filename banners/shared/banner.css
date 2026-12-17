@@ -312,3 +312,28 @@ html, body {
   white-space: nowrap;
   will-change: transform, opacity;
 }
+
+/* ───────── «Выше скорость» ───────── */
+
+/* HitBox: a column of Мбит/с values, scrolled by banner.js with vertical motion blur. */
+.sp-num {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 74px;
+  line-height: 1.02;
+  letter-spacing: -1.85px;
+  color: #fff;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* HitWave: frontal speedometer — frosted white dial. */
+.dial-face {
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, 0.81) 100%);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35), inset 0 -10px 30px rgba(0, 0, 0, 0.06);
+}

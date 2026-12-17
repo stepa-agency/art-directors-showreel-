@@ -114,6 +114,57 @@ def update_hitwave(left, top, k):
     )
 
 
+def speed_hitbox():
+    """«Выше скорость» (HitBox, frame 4346:2771): speed icon + a column of Мбит/с values
+    that banner.js scrolls with motion blur. Values are created by banner.js."""
+    return (
+        '<div class="abs" data-role="speed" style="inset:0;opacity:0">'
+        '<svg width="0" height="0" style="position:absolute"><filter id="mblur" x="-20%" y="-50%" width="140%" height="200%">'
+        '<feGaussianBlur data-role="mblur-k" stdDeviation="0 0"/></filter></svg>'
+        '<img class="abs" data-role="sp-icon" src="../assets/hitbox/speed-icon.svg" '
+        'style="left:505px;top:112px;width:90px;height:90px" alt="">'
+        '<div class="abs sp-col" data-role="sp-col" style="left:627px;top:0;width:170px;height:314px;filter:url(#mblur)"></div>'
+        '<div class="abs sp-num" data-role="sp-unit" style="left:793px;top:119px">Мбит/с</div>'
+        '</div>'
+    )
+
+
+def speed_hitwave():
+    """«Выше скорость» (HitWave, frame 4480:11416): the frontal speedometer from the
+    reference — white dial, red→green arc, black needle. Arc reveal follows the needle."""
+    import math
+    cx, cy, r = 174, 192, 110
+    a = math.radians(123)
+    x0, y0 = cx - r * math.sin(a), cy - r * math.cos(a)
+    x1, y1 = cx + r * math.sin(a), cy - r * math.cos(a)
+    d = f"M {x0:.2f} {y0:.2f} A {r} {r} 0 1 1 {x1:.2f} {y1:.2f}"
+    L = r * math.radians(246)
+    arc = (f'<path d="{d}" fill="none" stroke="url(#hw-arc)" stroke-width="28" stroke-linecap="round" '
+           f'stroke-dasharray="{L:.2f} {L:.2f}" stroke-dashoffset="{L:.2f}"')
+    return (
+        f'<div class="abs" data-role="dial" data-arc-length="{L:.2f}" style="left:607px;top:26px;width:348px;height:348px">'
+        '<div class="abs dial-face"></div>'
+        '<svg class="abs" viewBox="0 0 348 348" style="inset:0;width:348px;height:348px;overflow:visible">'
+        '<defs><linearGradient id="hw-arc" gradientUnits="userSpaceOnUse" x1="64" y1="0" x2="284" y2="0">'
+        '<stop offset="0" stop-color="#FF3B30"/><stop offset="0.34" stop-color="#FF9500"/>'
+        '<stop offset="0.58" stop-color="#FFCC00"/><stop offset="0.78" stop-color="#A8D930"/>'
+        '<stop offset="1" stop-color="#34C759"/></linearGradient>'
+        '<filter id="hw-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>'
+        '<filter id="hw-shadow" filterUnits="userSpaceOnUse" x="-100" y="-100" width="548" height="548">'
+        '<feDropShadow dx="0" dy="7" stdDeviation="4.4" flood-opacity="0.28"/></filter>'
+        '<linearGradient id="hw-hub" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3A40"/>'
+        '<stop offset="1" stop-color="#0E0E10"/></linearGradient></defs>'
+        + arc + ' data-role="arc-glow" filter="url(#hw-glow)" opacity="0.55"/>'
+        + arc + ' data-role="arc"/>'
+        f'<g data-role="needle" style="transform-box:view-box;transform-origin:{cx}px {cy}px;transform:rotate(-123deg)">'
+        f'<line x1="{cx}" y1="{cy + 25}" x2="{cx}" y2="{cy - 105}" stroke="#111114" stroke-width="10.6" '
+        'stroke-linecap="round" filter="url(#hw-shadow)"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="19.5" fill="url(#hw-hub)" filter="url(#hw-shadow)"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="6.4" fill="#6C6C74"/></g>'
+        '</svg></div>'
+    )
+
+
 def countries(flag_left, list_left):
     return (
         f'<div class="flag" id="flag" data-role="flag" style="left:{flag_left}px;top:112.24px"></div>'
@@ -148,17 +199,20 @@ hitbox = page(
         phone("phone45", "../assets/hitbox/phones.png", 869.76, -17.23, 2122.643, 1591.982, 21.11, COVER,
               extra='data-from="90,280" data-frame5="-88,430,0.79262,-0.8"'),
         HB_LINES,
-        # frame 1
+        # frame 1 — «Обновите HitBox»
         title("title1", ["Обновите", "HitBox"], "left:56.61px;top:44px;font-size:96px;letter-spacing:-1.9px"),
         phone("phone1", "../assets/hitbox/phone-appstore.png", 701.84, 488.39, 659.076, 1291.76, 20.75,
               "height:100%;left:-80.66%;top:0;width:261.33%", extra='data-from="110,240"', tap=(80, -226)),
-        # frame 2
-        title("title2", ["Обновление", "серверов"], "left:48px;top:73px;" + HB_T74),
-        update_hitbox(646, 90.4, 4.1),
-        # frame 3
+        # frame 2 — countries
         countries(606.92, 722.37),
-        title("title3", ["Доступ к", "серверам по", "всему миру"], "left:48px;top:37px;" + HB_T74),
-        # frames 4 + 5
+        title("titleC", ["Доступ к", "локациям по", "всему миру"], "left:48px;top:37px;" + HB_T74),
+        # frame 3 — the app button
+        title("titleU", ["Обновление", "конфигурации"], "left:48px;top:84px;font-size:62px;letter-spacing:-1.5px;"),
+        update_hitbox(646, 90.4, 4.1),
+        # frame 4 — speed
+        title("titleS", ["Выше", "скорость"], "left:48px;top:73px;" + HB_T74),
+        speed_hitbox(),
+        # frames 5 + 6
         title("title45", ["Доступно для", "iPhone / iPad"], "left:48px;top:40px;font-size:66px;letter-spacing:-1.3px;"),
         cta(48, 203),
     ]),
@@ -166,7 +220,7 @@ hitbox = page(
 
 # ───────────────────────── HitWave ─────────────────────────
 
-HW_T81 = "font-size:81.32px;letter-spacing:-2.033px;line-height:0.92;"
+HW_T74 = "font-size:74.32px;letter-spacing:-1.858px;line-height:0.92;"
 
 hitwave = page(
     "HitWave — баннер ЛК",
@@ -182,13 +236,16 @@ hitwave = page(
               "left:50px;bottom:73px;font-size:91.32px;letter-spacing:-2.283px;line-height:1.01"),
         phone("phone1", "../assets/hitwave/phone-appstore.png", 701.84, 488.39, 659.076, 1291.76, 20.75,
               "height:100.08%;left:-81%;top:-0.04%;width:262.01%", extra='data-from="110,240"', tap=(82, -226)),
-        # frame 2
-        update_hitwave(710, 103, 3.4375),
-        title("title2", ["Обновление", "серверов"], "left:50px;bottom:88px;" + HW_T81),
-        # frame 3
-        title("title3", ["Доступ к", "серверам по", "всему миру"], "left:50px;bottom:52px;" + HW_T81),
+        # frame 2 — countries
+        title("titleC", ["Доступ к", "локациям по", "всему миру"], "left:50px;bottom:59px;" + HW_T74),
         countries(713, 828.45),
-        # frames 4 + 5
+        # frame 3 — the app button
+        update_hitwave(710, 103, 3.4375),
+        title("titleU", ["Обновление", "конфигурации"], "left:50px;bottom:95px;" + HW_T74),
+        # frame 4 — speed
+        title("titleS", ["Выше", "скорость"], "left:50px;bottom:95px;" + HW_T74),
+        speed_hitwave(),
+        # frames 5 + 6
         title("title45", ["Доступно для", "iPhone / iPad"],
               "left:50px;bottom:140px;font-size:61.32px;letter-spacing:-1.533px;line-height:1.15"),
         cta(48, 197),

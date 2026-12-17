@@ -16,7 +16,7 @@
  *             ?t=4.2    — freeze on a given second
  */
 (() => {
-  const T = 15.95; // loop length, seconds (scene 2 runs the real app button)
+  const T = 19.1; // loop length, seconds
   const params = new URLSearchParams(location.search);
   const capture = params.has("capture");
   document.documentElement.style.setProperty("--loop", `${T}s`);
@@ -62,6 +62,7 @@
   const IN = "cubic-bezier(0.6, 0, 0.84, 0.24)";
   const INOUT = "cubic-bezier(0.65, 0, 0.35, 1)";
   const SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
+  const bz = (a, b, c, d) => `cubic-bezier(${a}, ${b}, ${c}, ${d})`;
 
   // frames: [[seconds, {transform, opacity}, easingToNext], ...]
   // The state before the first frame / after the last one is held, so the
@@ -121,16 +122,18 @@
       ])
     ));
 
-  /* ───────── scene timing (seconds on the 15 s loop) ───────── */
+  /* ───────── scene timing (seconds on the loop) ─────────
+   * Storyboard order (Figma, Dec 2026): 1 «Обновите …» → 2 countries → 3 «Обновление
+   * конфигурации» (the app button) → 4 «Выше скорость» → 5–6 «Доступно для iPhone / iPad». */
   const S1 = [0.15, 2.65];   // «Обновите …»
-  const S2 = [3.0, 6.7];     // «Обновление серверов» — the app button, played 1.6× faster
-  const SH = S2[1] - 5.75;   // everything after scene 2 moves by this much
-  const S3 = [6.05 + SH, 8.85 + SH];   // «Доступ к серверам по всему миру»
-  const S45 = [9.2 + SH, 14.3 + SH];   // «Доступно для iPhone / iPad» (frames 4 → 5)
-  const PAN = [11.6 + SH, 12.8 + SH];  // camera move frame 4 → frame 5
-  const LIST_STEPS = [7.15 + SH, 7.95 + SH]; // Франция → США → Швеция
+  const SC = [3.0, 5.8];     // «Доступ к локациям по всему миру»
+  const SU = [6.15, 9.85];   // «Обновление конфигурации» — the app button, 1.6× faster
+  const SS = [10.2, 12.95];  // «Выше скорость»
+  const S45 = [13.3, 18.4];  // «Доступно для iPhone / iPad» (frames 5 → 6)
+  const PAN = [S45[0] + 2.4, S45[0] + 3.6]; // camera move frame 5 → frame 6
+  const LIST_STEPS = [SC[0] + 1.1, SC[0] + 1.9]; // Франция → США → Швеция
   const LIST_MOVE = 0.45;
-  const PRESS = S2[0] + 1.0; // the tap on «Обновить»
+  const PRESS = SU[0] + 1.0; // the tap on «Обновить»
 
   // 1 — App Store phone
   title("title1", S1[0], S1[1]);
@@ -152,32 +155,74 @@
     [2.25, { transform: "scale(1.7)", opacity: 0 }],
   ]);
 
-  // 2 — update control: the app's own motion, keyframe for keyframe.
-  // Figma motion timelines: HitBox «Button — Light» 4331:9679 (6.965 s),
-  // HitWave «Button — Light» 4156:24524 (9.1435 s). Both press at 1.5678 s.
-  title("title2", S2[0], S2[1]);
-  pop($("upd"), S2[0] + 0.3, S2[1]);
-  BN.appButton(track, $, PRESS, 1.6);
-
-  // 3 — flag + country list
-  title("title3", S3[0], S3[1]);
-  pop($("flag"), S3[0] + 0.2, S3[1] - 0.05);
+  // 2 — flag + country list
+  title("titleC", SC[0], SC[1]);
+  pop($("flag"), SC[0] + 0.2, SC[1] - 0.05);
   track($("countries"), [
-    [S3[0] + 0.2, { transform: "translateX(40px)", opacity: 0 }, OUT],
-    [S3[0] + 0.9, { transform: "translateX(0px)", opacity: 1 }],
-    [S3[1] - 0.1, { transform: "translateX(0px)", opacity: 1 }, IN],
-    [S3[1] + 0.3, { transform: "translateX(40px)", opacity: 0 }],
+    [SC[0] + 0.2, { transform: "translateX(40px)", opacity: 0 }, OUT],
+    [SC[0] + 0.9, { transform: "translateX(0px)", opacity: 1 }],
+    [SC[1] - 0.1, { transform: "translateX(0px)", opacity: 1 }, IN],
+    [SC[1] + 0.3, { transform: "translateX(40px)", opacity: 0 }],
   ]);
   const lines = $("lines");
   if (lines && lines.dataset.scene3) {
     const base = parseFloat(lines.dataset.opacity);
-    const s3 = parseFloat(lines.dataset.scene3);
+    const dim = parseFloat(lines.dataset.scene3);
     track(lines, [
-      [S3[0] - 0.3, { opacity: base }, "ease-in-out"],
-      [S3[0] + 0.3, { opacity: s3 }],
-      [S3[1] - 0.2, { opacity: s3 }, "ease-in-out"],
-      [S3[1] + 0.4, { opacity: base }],
+      [SC[0] - 0.3, { opacity: base }, "ease-in-out"],
+      [SC[0] + 0.3, { opacity: dim }],
+      [SC[1] - 0.2, { opacity: dim }, "ease-in-out"],
+      [SC[1] + 0.4, { opacity: base }],
     ]);
+  }
+
+  // 3 — update control: the app's own motion (Figma motion timelines:
+  // HitBox «Button — Light» 4331:9679, HitWave 4156:24524), played 1.6× faster.
+  title("titleU", SU[0], SU[1]);
+  pop($("upd"), SU[0] + 0.3, SU[1]);
+  BN.appButton(track, $, PRESS, 1.6);
+
+  // 4 — «Выше скорость»
+  title("titleS", SS[0], SS[1]);
+  // HitBox: icon + value column (the column itself is JS-driven, see renderSpeed)
+  track($("speed"), [
+    [SS[0] + 0.1, { opacity: 0 }, "ease-out"],
+    [SS[0] + 0.4, { opacity: 1 }],
+    [SS[1], { opacity: 1 }, IN],
+    [SS[1] + 0.35, { opacity: 0 }],
+  ]);
+  track($("sp-icon"), [
+    [SS[0] + 0.1, { transform: "scale(0.6) rotate(-20deg)" }, SPRING],
+    [SS[0] + 0.65, { transform: "scale(1) rotate(0deg)" }],
+    [SS[0] + 1.75, { transform: "scale(1) rotate(0deg)" }, "ease-out"],
+    [SS[0] + 1.85, { transform: "scale(1.08) rotate(0deg)" }, SPRING],
+    [SS[0] + 2.2, { transform: "scale(1) rotate(0deg)" }],
+  ]);
+  // HitWave: the dial rises, the needle slams to the top and the arc fills behind it
+  const dial = $("dial");
+  if (dial) {
+    const L = parseFloat(dial.dataset.arcLength);
+    const A0 = -123, SWEEP = 246;
+    const dash = (deg) => L * (1 - (deg - A0) / SWEEP);
+    track(dial, [
+      [SS[0] + 0.1, { transform: "translateY(330px) rotate(-14deg)" }, SPRING],
+      [SS[0] + 0.9, { transform: "translateY(0px) rotate(0deg)" }],
+      [SS[1] - 0.05, { transform: "translateY(0px) rotate(0deg)" }, IN],
+      [SS[1] + 0.4, { transform: "translateY(340px) rotate(8deg)" }],
+    ]);
+    // [time, needle angle, easing to next]
+    const sweep = [
+      [SS[0] + 0.55, A0, bz(0.5, 0, 0.1, 1)],
+      [SS[0] + 1.2, 98, "ease-in-out"],
+      [SS[0] + 1.42, 70, "ease-in-out"],
+      [SS[0] + 1.62, 84, "ease-in-out"],
+      [SS[0] + 1.8, 76, "ease-in-out"],
+      [SS[0] + 1.95, 79, "ease-in-out"],
+      [SS[0] + 2.1, 78],
+    ];
+    track($("needle"), sweep.map(([t, d, e]) => [t, { transform: `rotate(${d}deg)` }, e]));
+    for (const role of ["arc", "arc-glow"])
+      track($(role), sweep.map(([t, d, e]) => [t, { strokeDashoffset: `${dash(d).toFixed(2)}px` }, e]));
   }
 
   // 4 → 5 — phone with the app, camera pans from the server list to the home screen
@@ -199,14 +244,14 @@
     ]);
   }
   pop($("cta"), S45[0] + 0.45, S45[1] - 0.1);
-  press($("cta-face"), [10.7 + SH, 13.4 + SH], 0.93);
+  press($("cta-face"), [S45[0] + 1.5, S45[0] + 4.2], 0.93);
   track($("cta-ring"), [
-    [10.8 + SH, { transform: "scale(1)", opacity: 0 }],
-    [10.82 + SH, { transform: "scale(1)", opacity: 0.6 }, "ease-out"],
-    [11.5 + SH, { transform: "scale(1.35)", opacity: 0 }],
-    [13.5 + SH, { transform: "scale(1)", opacity: 0 }],
-    [13.52 + SH, { transform: "scale(1)", opacity: 0.6 }, "ease-out"],
-    [14.2 + SH, { transform: "scale(1.35)", opacity: 0 }],
+    [S45[0] + 1.6, { transform: "scale(1)", opacity: 0 }],
+    [S45[0] + 1.62, { transform: "scale(1)", opacity: 0.6 }, "ease-out"],
+    [S45[0] + 2.3, { transform: "scale(1.35)", opacity: 0 }],
+    [S45[0] + 4.3, { transform: "scale(1)", opacity: 0 }],
+    [S45[0] + 4.32, { transform: "scale(1)", opacity: 0.6 }, "ease-out"],
+    [S45[0] + 5.0, { transform: "scale(1.35)", opacity: 0 }],
   ]);
 
   /* ───────── scrolling country list (JS-driven, scene 3) ───────── */
@@ -257,6 +302,53 @@
     }
   };
 
+  /* ───────── speed column with motion blur (JS-driven, HitBox scene 4) ───────── */
+  // cubic-bezier(x1, y1, x2, y2) as a function of x ∈ [0, 1]
+  const bezier = (x1, y1, x2, y2) => (x) => {
+    let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 24; i++) {
+      t = (lo + hi) / 2;
+      const xt = 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t;
+      if (xt < x) lo = t; else hi = t;
+    }
+    return 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t;
+  };
+  const col = $("sp-col");
+  const blurK = $("mblur-k");
+  const SP_VALUES = [];
+  for (let v = 0; v <= 150; v += 10) SP_VALUES.push(v);
+  SP_VALUES.push(160, 240, 320, 400);
+  const SP_END = SP_VALUES.indexOf(240);
+  const SP_STEP = 90, SP_TOP = 119;      // row pitch and the active row's top (Figma)
+  const RUSH = [SS[0] + 0.45, SS[0] + 1.8]; // from «0» to «240», faster than you can read
+  const rush = bezier(0.55, 0, 0.12, 1);
+  const spRows = col ? SP_VALUES.map((v) => {
+    const el = document.createElement("div");
+    el.className = "sp-num";
+    el.textContent = v;
+    col.appendChild(el);
+    return el;
+  }) : [];
+  const spPos = (t) => {
+    if (t <= RUSH[0]) return 0;
+    if (t < RUSH[1]) return SP_END * rush((t - RUSH[0]) / (RUSH[1] - RUSH[0]));
+    const u = t - RUSH[1]; // tiny spring-back after the stop
+    return SP_END + 0.12 * Math.exp(-u * 9) * Math.sin(u * 22);
+  };
+  const renderSpeed = (t) => {
+    if (!col) return;
+    const pos = spPos(t);
+    const v = (spPos(t + 1 / 120) - spPos(t - 1 / 120)) * 60; // rows per second
+    const blur = Math.min(26, Math.abs(v) * SP_STEP / 30 * 0.45); // ≈ half a frame of travel
+    blurK.setAttribute("stdDeviation", `0 ${blur.toFixed(2)}`);
+    spRows.forEach((el, i) => {
+      const d = i - pos;
+      el.style.transform = `translateY(${(SP_TOP + d * SP_STEP).toFixed(2)}px)`;
+      el.style.opacity = (0.2 + 0.8 * Math.max(0, 1 - Math.abs(d))).toFixed(3);
+      el.style.visibility = Math.abs(d) > 3 ? "hidden" : "visible";
+    });
+  };
+
   /* ───────── clock ───────── */
   const wrap = (sec) => ((sec % T) + T) % T;
   window.__seek = (sec) => {
@@ -265,6 +357,7 @@
       a.currentTime = sec * 1000;
     });
     renderLists(wrap(sec));
+    renderSpeed(wrap(sec));
   };
   window.__loop = T;
 
@@ -279,6 +372,7 @@
   document.getAnimations().forEach((a) => (a.startTime = t0));
   const tick = (now) => {
     renderLists(wrap((now - t0) / 1000));
+    renderSpeed(wrap((now - t0) / 1000));
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

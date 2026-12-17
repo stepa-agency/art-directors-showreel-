@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="445.634" height="445.634" viewBox="0 0 445.634 445.634" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Square/Saltire">
+<rect id="Background" width="445.634" height="445.634" fill="url(#paint0_linear_0_227)"/>
+<path id="Cross" d="M403.856 445.634H445.634V403.856L264.595 222.817L445.634 41.7782V0H403.856L222.817 181.039L41.7782 0H0V41.7782L181.039 222.817L0 403.856V445.634H41.7782L222.817 264.595L403.856 445.634Z" fill="url(#paint1_linear_0_227)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_227" x1="222.817" y1="0" x2="222.817" y2="445.634" gradientUnits="userSpaceOnUse">
+<stop stop-color="#149D20"/>
+<stop offset="1" stop-color="#118B1C"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_227" x1="222.817" y1="0" x2="222.817" y2="445.634" gradientUnits="userSpaceOnUse">
+<stop stop-color="#1ACF2A"/>
+<stop offset="1" stop-color="#18BD27"/>
+</linearGradient>
+</defs>
+</svg>

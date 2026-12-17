@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="90" height="90" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Speed icon" clip-path="url(#clip0_0_4)">
+<rect id="Rectangle 2087329524" width="90" height="90" rx="8" fill="white"/>
+<path id="Vector" d="M20.5 62C18.6 58.2 17.5 53.7 17.5 49C17.5 33.8 29.8 21.5 45 21.5C60.2 21.5 72.5 33.8 72.5 49C72.5 53.7 71.4 58.2 69.5 62" stroke-width="5.5" stroke="black"/>
+<path id="Vector_2" d="M45 52L60 38" stroke-width="5.5" stroke="black"/>
+<path id="Vector_3" d="M45 58.5C48.5899 58.5 51.5 55.5899 51.5 52C51.5 48.4101 48.5899 45.5 45 45.5C41.4101 45.5 38.5 48.4101 38.5 52C38.5 55.5899 41.4101 58.5 45 58.5Z" fill="black"/>
+</g>
+<defs>
+<clipPath id="clip0_0_4">
+<rect width="90" height="90" fill="white"/>
+</clipPath>
+</defs>
+</svg>

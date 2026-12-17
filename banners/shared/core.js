@@ -61,6 +61,9 @@
   // of the tap (1.5678 s into both Figma timelines). Elements are found by
   // data-role: ub-* (HitBox, node 4331:9752) or uw-* (HitWave, node 4156:24536).
   // `speed` > 1 plays the app timeline faster (same keyframes and curves, compressed).
+  // For the banner the loading phase is also shortened: the stretch between two
+  // identical loader states is cut out (CUT, % of the Figma timeline), and the
+  // success state is held HOLD seconds longer before the button starts to reset.
   const appButton = (track, $, press, speed = 1) => {
   const bz = (a, b, c, d) => `cubic-bezier(${a}, ${b}, ${c}, ${d})`;
   const E1 = bz(0.649, 0.004, 0.413, 0.994), E2 = bz(0.64, 0, 0.33, 1), E3 = bz(0.5, 0, 0.5, 1),
@@ -68,10 +71,23 @@
     QA = bz(0.22, 1, 0.36, 1), QB = bz(0.48, 0, 0.78, 0.42), QC = bz(0.15, 0.62, 0.25, 1),
     QD = bz(0.22, 0, 0.22, 1), QE = bz(0.22, 0.72, 0.3, 1);
   // stops: [percent of the Figma timeline, value, easing to the next stop]
+  const hitbox = !!$("ub-frame");
+  //            two of four loader hops      two of four spins
+  const CUT = hitbox ? [41.676, 64.648] : [39.019, 49.956];
+  const RESET = hitbox ? 90.419 : 65.267; // where the button starts going back
+  const HOLD = 2;
   const fig = (role, D, prop, stops, fmt = (v) => v) => {
     const el = $(role);
     if (!el) return;
-    track(el, stops.map(([pc, v, e]) => [press + ((pc / 100) * D - 1.5678) / speed, { [prop]: fmt(v) }, e]));
+    const c0 = (CUT[0] / 100) * D, c1 = (CUT[1] / 100) * D;
+    const warp = (pc) => {
+      let s = (pc / 100) * D;
+      if (s >= c1) s -= c1 - c0;
+      if (pc >= RESET) s += HOLD;
+      return press + (s - 1.5678) / speed;
+    };
+    const kept = stops.filter(([pc]) => pc <= CUT[0] || pc >= CUT[1]);
+    track(el, kept.map(([pc, v, e]) => [warp(pc), { [prop]: fmt(v) }, e]));
   };
   const px = (v) => `${v}px`, deg = (v) => `${v}deg`, ty = (v) => `0px ${v}px`, tx = (v) => `${v}px 0px`;
 

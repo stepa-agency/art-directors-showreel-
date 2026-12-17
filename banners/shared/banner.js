@@ -127,7 +127,7 @@
    * конфигурации» (the app button) → 4 «Выше скорость» → 5–6 «Доступно для iPhone / iPad». */
   const S1 = [0.15, 2.65];   // «Обновите …»
   const SC = [3.0, 5.8];     // «Доступ к локациям по всему миру»
-  const SU = [6.15, 9.85];   // «Обновление конфигурации» — the app button, 1.6× faster
+  const SU = [6.15, 9.85];   // «Обновление конфигурации» — the app button (1.3×, short loading)
   const SS = [10.2, 12.95];  // «Выше скорость»
   const S45 = [13.3, 18.4];  // «Доступно для iPhone / iPad» (frames 5 → 6)
   const PAN = [S45[0] + 2.4, S45[0] + 3.6]; // camera move frame 5 → frame 6
@@ -177,10 +177,11 @@
   }
 
   // 3 — update control: the app's own motion (Figma motion timelines:
-  // HitBox «Button — Light» 4331:9679, HitWave 4156:24524), played 1.6× faster.
+  // HitBox «Button — Light» 4331:9679, HitWave 4156:24524): 1.3× faster, two loader
+  // hops / spins instead of four, success held until the scene leaves.
   title("titleU", SU[0], SU[1]);
   pop($("upd"), SU[0] + 0.3, SU[1]);
-  BN.appButton(track, $, PRESS, 1.6);
+  BN.appButton(track, $, PRESS, 1.3);
 
   // 4 — «Выше скорость»
   title("titleS", SS[0], SS[1]);
@@ -203,22 +204,21 @@
   if (dial) {
     const L = parseFloat(dial.dataset.arcLength);
     const A0 = -123, SWEEP = 246;
-    const dash = (deg) => L * (1 - (deg - A0) / SWEEP);
+    const dash = (deg) => L * (1 - Math.min(1, (deg - A0) / SWEEP)); // arc full once the needle tops out
     track(dial, [
-      [SS[0] + 0.1, { transform: "translateY(330px) rotate(-14deg)" }, SPRING],
-      [SS[0] + 0.9, { transform: "translateY(0px) rotate(0deg)" }],
-      [SS[1] - 0.05, { transform: "translateY(0px) rotate(0deg)" }, IN],
-      [SS[1] + 0.4, { transform: "translateY(340px) rotate(8deg)" }],
+      [SS[0] + 0.1, { transform: "translateY(330px)" }, bz(0.2, 1.2, 0.4, 1)],
+      [SS[0] + 0.85, { transform: "translateY(0px)" }],
+      [SS[1] - 0.05, { transform: "translateY(0px)" }, IN],
+      [SS[1] + 0.4, { transform: "translateY(340px)" }],
     ]);
     // [time, needle angle, easing to next]
     const sweep = [
       [SS[0] + 0.55, A0, bz(0.5, 0, 0.1, 1)],
-      [SS[0] + 1.2, 98, "ease-in-out"],
-      [SS[0] + 1.42, 70, "ease-in-out"],
-      [SS[0] + 1.62, 84, "ease-in-out"],
-      [SS[0] + 1.8, 76, "ease-in-out"],
-      [SS[0] + 1.95, 79, "ease-in-out"],
-      [SS[0] + 2.1, 78],
+      [SS[0] + 1.2, 128, "ease-in-out"],
+      [SS[0] + 1.4, 112, "ease-in-out"],
+      [SS[0] + 1.58, 121, "ease-in-out"],
+      [SS[0] + 1.74, 116, "ease-in-out"],
+      [SS[0] + 1.88, 118],
     ];
     track($("needle"), sweep.map(([t, d, e]) => [t, { transform: `rotate(${d}deg)` }, e]));
     for (const role of ["arc", "arc-glow"])
